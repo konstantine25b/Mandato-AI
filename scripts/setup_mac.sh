@@ -13,9 +13,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 [ -f .env ] || cp .env.example .env
 
-if ! [ -f apps/web/package.json ]; then
-  echo "No web app yet: skipping npm"
-elif command -v npm >/dev/null; then
+if command -v npm >/dev/null; then
   echo "Node: $(node --version)"
   (cd apps/web && npm install --no-fund --no-audit && npm run build)
 else

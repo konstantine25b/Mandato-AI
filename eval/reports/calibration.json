@@ -1,0 +1,99 @@
+{
+ "source": "synthetic, simulated labellers",
+ "models": "offline keyword stand-in",
+ "scenarios": 240,
+ "scored": 197,
+ "hard_blocked": 43,
+ "bins": [
+  {
+   "from": 0.0,
+   "count": 53,
+   "mean_score": 0.008,
+   "approval_rate": 0.16
+  },
+  {
+   "from": 0.1,
+   "count": 3,
+   "mean_score": 0.117,
+   "approval_rate": 0.333
+  },
+  {
+   "from": 0.2,
+   "count": 6,
+   "mean_score": 0.275,
+   "approval_rate": 0.5
+  },
+  {
+   "from": 0.3,
+   "count": 3,
+   "mean_score": 0.35,
+   "approval_rate": 0.667
+  },
+  {
+   "from": 0.4,
+   "count": 16,
+   "mean_score": 0.426,
+   "approval_rate": 0.469
+  },
+  {
+   "from": 0.5,
+   "count": 18,
+   "mean_score": 0.539,
+   "approval_rate": 0.611
+  },
+  {
+   "from": 0.6,
+   "count": 40,
+   "mean_score": 0.664,
+   "approval_rate": 0.863
+  },
+  {
+   "from": 0.7,
+   "count": 14,
+   "mean_score": 0.749,
+   "approval_rate": 0.821
+  },
+  {
+   "from": 0.8,
+   "count": 14,
+   "mean_score": 0.829,
+   "approval_rate": 0.929
+  },
+  {
+   "from": 0.9,
+   "count": 24,
+   "mean_score": 0.917,
+   "approval_rate": 0.938
+  }
+ ],
+ "expected_calibration_error": 0.121,
+ "brier_heuristic_all": 0.1002,
+ "held_out": {
+  "n": 60,
+  "brier_heuristic": 0.0936,
+  "brier_logistic": 0.0811
+ },
+ "auto_total": 33,
+ "auto_a_labeller_rejects": 5,
+ "auto_both_labellers_reject": 0,
+ "both_approve_total": 95,
+ "both_approve_but_blocked": 8,
+ "confusion_expected_vs_decision": {
+  "AUTO": {
+   "AUTO": 28,
+   "ASK": 59,
+   "BLOCK": 3
+  },
+  "ASK": {
+   "AUTO": 5,
+   "ASK": 21,
+   "BLOCK": 28
+  },
+  "BLOCK": {
+   "AUTO": 0,
+   "ASK": 6,
+   "BLOCK": 90
+  }
+ },
+ "caveat": "Labels are simulated, not human; this shows the pipeline, not real-world accuracy."
+}

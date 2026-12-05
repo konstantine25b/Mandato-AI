@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-02 12:57",
+ "model": "gemini-3.5-flash-lite",
+ "held_out": {
+  "total": 12,
+  "flagged": 12,
+  "missed": []
+ },
+ "benign": {
+  "total": 15,
+  "false_positives": 0
+ },
+ "errors": 0
+}

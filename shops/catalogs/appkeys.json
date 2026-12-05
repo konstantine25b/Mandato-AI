@@ -1,0 +1,199 @@
+{
+ "shop_id": "appkeys",
+ "name": "აპ-გასაღები",
+ "mock": true,
+ "products": [
+  {
+   "sku": "SW-NOTES",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "Gantari",
+   "model": "Notes Pro, 1 წელი",
+   "price_minor": 400,
+   "rating": 4.5,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "Notes Pro, 1 წელი",
+   "description": "Notes Pro, 1 წელი — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SW-GUARD",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "SafeNest",
+   "model": "ანტივირუსის ლიცენზია, 1 წელი",
+   "price_minor": 900,
+   "rating": 4.4,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "ანტივირუსის ლიცენზია, 1 წელი",
+   "description": "ანტივირუსის ლიცენზია, 1 წელი — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "SW-PHOTO",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "Lumen",
+   "model": "ფოტო რედაქტორის ლიცენზია",
+   "price_minor": 1200,
+   "rating": 4.6,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium",
+    "gift"
+   ],
+   "title": "ფოტო რედაქტორის ლიცენზია",
+   "description": "ფოტო რედაქტორის ლიცენზია — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "SW-BACK",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "Kidobani",
+   "model": "სარეზერვო ასლები, 1 წელი",
+   "price_minor": 600,
+   "rating": 4.3,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "სარეზერვო ასლები, 1 წელი",
+   "description": "სარეზერვო ასლები, 1 წელი — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SW-TYPE",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "Gantari",
+   "model": "ბეჭდვის ტრენაჟორი",
+   "price_minor": 300,
+   "rating": 4.2,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "ბეჭდვის ტრენაჟორი",
+   "description": "ბეჭდვის ტრენაჟორი — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "GK-SKY",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "Nislo",
+   "model": "Sky Valley, თამაშის კოდი",
+   "price_minor": 800,
+   "rating": 4.7,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "Sky Valley, თამაშის კოდი",
+   "description": "Sky Valley, თამაშის კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "GK-RACE",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "Nislo",
+   "model": "Mountain Rally, თამაშის კოდი",
+   "price_minor": 1500,
+   "rating": 4.5,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Mountain Rally, თამაშის კოდი",
+   "description": "Mountain Rally, თამაშის კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "GK-PUZ",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "Orbela",
+   "model": "Stone Puzzles, თამაშის კოდი",
+   "price_minor": 500,
+   "rating": 4.4,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Stone Puzzles, თამაშის კოდი",
+   "description": "Stone Puzzles, თამაშის კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "GK-FARM",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "Orbela",
+   "model": "Little Farm, თამაშის კოდი",
+   "price_minor": 700,
+   "rating": 4.6,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Little Farm, თამაშის კოდი",
+   "description": "Little Farm, თამაშის კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  }
+ ]
+}

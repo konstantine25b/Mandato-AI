@@ -1,0 +1,955 @@
+{
+ "shop_id": "homeplus",
+ "name": "სახლი პლუს",
+ "mock": true,
+ "products": [
+  {
+   "sku": "KT-PHIL93",
+   "product_type": "kettle",
+   "category": "home",
+   "brand": "Philips",
+   "model": "HD9350 Kettle",
+   "price_minor": 10000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Philips HD9350 Kettle",
+   "description": "Philips HD9350 Kettle — ჩაიდანი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "KT-XMSMART",
+   "product_type": "kettle",
+   "category": "home",
+   "brand": "Xiaomi",
+   "model": "Electric Kettle 2",
+   "price_minor": 8000,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Xiaomi Electric Kettle 2",
+   "description": "Xiaomi Electric Kettle 2 — ჩაიდანი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "KT-BOSCH",
+   "product_type": "kettle",
+   "category": "home",
+   "brand": "Bosch",
+   "model": "TWK7203",
+   "price_minor": 16100,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Bosch TWK7203",
+   "description": "Bosch TWK7203 — ჩაიდანი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "CF-DELD",
+   "product_type": "coffee_maker",
+   "category": "home",
+   "brand": "DeLonghi",
+   "model": "Dedica EC685",
+   "price_minor": 55400,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen",
+    "premium"
+   ],
+   "title": "DeLonghi Dedica EC685",
+   "description": "DeLonghi Dedica EC685 — ყავის აპარატი. სამზარეულოსთვის, პრემიუმ კლასი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "CF-PHIL",
+   "product_type": "coffee_maker",
+   "category": "home",
+   "brand": "Philips",
+   "model": "HD7462 Drip",
+   "price_minor": 18100,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Philips HD7462 Drip",
+   "description": "Philips HD7462 Drip — ყავის აპარატი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CF-BIALET",
+   "product_type": "coffee_maker",
+   "category": "home",
+   "brand": "Bialetti",
+   "model": "Moka Express 6",
+   "price_minor": 10000,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen",
+    "gift"
+   ],
+   "title": "Bialetti Moka Express 6",
+   "description": "Bialetti Moka Express 6 — ყავის აპარატი. სამზარეულოსთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "LM-XMLAMP",
+   "product_type": "desk_lamp",
+   "category": "home",
+   "brand": "Xiaomi",
+   "model": "Desk Lamp 1S",
+   "price_minor": 13000,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "gift"
+   ],
+   "title": "Xiaomi Desk Lamp 1S",
+   "description": "Xiaomi Desk Lamp 1S — მაგიდის ნათურა. ოფისისა და სწავლისთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "LM-BASLED",
+   "product_type": "desk_lamp",
+   "category": "home",
+   "brand": "Baseus",
+   "model": "LED Reading Lamp",
+   "price_minor": 7000,
+   "rating": 4.3,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "Baseus LED Reading Lamp",
+   "description": "Baseus LED Reading Lamp — მაგიდის ნათურა. ოფისისა და სწავლისთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "BL-BOSCH",
+   "product_type": "blender",
+   "category": "home",
+   "brand": "Bosch",
+   "model": "VitaPower Blender",
+   "price_minor": 17100,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Bosch VitaPower Blender",
+   "description": "Bosch VitaPower Blender — ბლენდერი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "BL-TEFAL",
+   "product_type": "blender",
+   "category": "home",
+   "brand": "Tefal",
+   "model": "Hand Blender",
+   "price_minor": 11000,
+   "rating": 4.3,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Tefal Hand Blender",
+   "description": "Tefal Hand Blender — ბლენდერი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "VC-XMG20",
+   "product_type": "vacuum_cleaner",
+   "category": "home",
+   "brand": "Xiaomi",
+   "model": "Vacuum G20",
+   "price_minor": 35200,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Xiaomi Vacuum G20",
+   "description": "Xiaomi Vacuum G20 — მტვერსასრუტი. მთელი ოჯახისთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "VC-DYSON",
+   "product_type": "vacuum_cleaner",
+   "category": "home",
+   "brand": "Dyson",
+   "model": "V12 Detect",
+   "price_minor": 181700,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium"
+   ],
+   "title": "Dyson V12 Detect",
+   "description": "Dyson V12 Detect — მტვერსასრუტი. პრემიუმ კლასი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "VC-PHILRB",
+   "product_type": "vacuum_cleaner",
+   "category": "home",
+   "brand": "Philips",
+   "model": "HomeRun Robot",
+   "price_minor": 70600,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Philips HomeRun Robot",
+   "description": "Philips HomeRun Robot — მტვერსასრუტი. მთელი ოჯახისთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "AF-PHIL",
+   "product_type": "air_fryer",
+   "category": "home",
+   "brand": "Philips",
+   "model": "Airfryer 3000",
+   "price_minor": 26200,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen",
+    "gift"
+   ],
+   "title": "Philips Airfryer 3000",
+   "description": "Philips Airfryer 3000 — აეროგრილი. სამზარეულოსთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "AF-XM6",
+   "product_type": "air_fryer",
+   "category": "home",
+   "brand": "Xiaomi",
+   "model": "Air Fryer 6L",
+   "price_minor": 23100,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Xiaomi Air Fryer 6L",
+   "description": "Xiaomi Air Fryer 6L — აეროგრილი. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "IR-TEFAL",
+   "product_type": "iron",
+   "category": "home",
+   "brand": "Tefal",
+   "model": "Express Steam",
+   "price_minor": 12000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Tefal Express Steam",
+   "description": "Tefal Express Steam — უთო. მთელი ოჯახისთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "MW-SAMS",
+   "product_type": "microwave",
+   "category": "home",
+   "brand": "Samsung",
+   "model": "MS23 Microwave",
+   "price_minor": 30200,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Samsung MS23 Microwave",
+   "description": "Samsung MS23 Microwave — მიკროტალღური. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "CW-TEFSET",
+   "product_type": "cookware",
+   "category": "home",
+   "brand": "Tefal",
+   "model": "Ingenio Pan Set",
+   "price_minor": 25100,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen",
+    "gift"
+   ],
+   "title": "Tefal Ingenio Pan Set",
+   "description": "Tefal Ingenio Pan Set — ქვაბები და ტაფები. სამზარეულოსთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CW-IKEAPOT",
+   "product_type": "cookware",
+   "category": "home",
+   "brand": "Ikea",
+   "model": "Pot Set 5pc",
+   "price_minor": 13000,
+   "rating": 4.3,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "kitchen"
+   ],
+   "title": "Ikea Pot Set 5pc",
+   "description": "Ikea Pot Set 5pc — ქვაბები და ტაფები. სამზარეულოსთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "BD-COTTON",
+   "product_type": "bedding",
+   "category": "home",
+   "brand": "Dormeo",
+   "model": "Cotton Bedding Set",
+   "price_minor": 14000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Dormeo Cotton Bedding Set",
+   "description": "Dormeo Cotton Bedding Set — თეთრეული. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "TW-BATH",
+   "product_type": "towels",
+   "category": "home",
+   "brand": "Zara Home",
+   "model": "Towel Set",
+   "price_minor": 8000,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Zara Home Towel Set",
+   "description": "Zara Home Towel Set — პირსახოცები. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "PF-VERS",
+   "product_type": "perfume",
+   "category": "beauty",
+   "brand": "Versace",
+   "model": "Bright Crystal 50ml",
+   "price_minor": 22100,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Versace Bright Crystal 50ml",
+   "description": "Versace Bright Crystal 50ml — სუნამო. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "PF-CKONE",
+   "product_type": "perfume",
+   "category": "beauty",
+   "brand": "Calvin Klein",
+   "model": "CK One 100ml",
+   "price_minor": 14000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Calvin Klein CK One 100ml",
+   "description": "Calvin Klein CK One 100ml — სუნამო. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "PF-BOSS",
+   "product_type": "perfume",
+   "category": "beauty",
+   "brand": "Hugo Boss",
+   "model": "Bottled 50ml",
+   "price_minor": 19100,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Hugo Boss Bottled 50ml",
+   "description": "Hugo Boss Bottled 50ml — სუნამო. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "HD-PHIL",
+   "product_type": "hair_dryer",
+   "category": "beauty",
+   "brand": "Philips",
+   "model": "BHD340 Dryer",
+   "price_minor": 11000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care"
+   ],
+   "title": "Philips BHD340 Dryer",
+   "description": "Philips BHD340 Dryer — ფენი. მოვლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "HD-DYSON",
+   "product_type": "hair_dryer",
+   "category": "beauty",
+   "brand": "Dyson",
+   "model": "Supersonic",
+   "price_minor": 141300,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "premium"
+   ],
+   "title": "Dyson Supersonic",
+   "description": "Dyson Supersonic — ფენი. მოვლისთვის, პრემიუმ კლასი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "HD-REM",
+   "product_type": "hair_dryer",
+   "category": "beauty",
+   "brand": "Remington",
+   "model": "D3190 Dryer",
+   "price_minor": 8000,
+   "rating": 4.3,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care"
+   ],
+   "title": "Remington D3190 Dryer",
+   "description": "Remington D3190 Dryer — ფენი. მოვლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "HS-BRAUN",
+   "product_type": "electric_shaver",
+   "category": "beauty",
+   "brand": "Braun",
+   "model": "Series 5",
+   "price_minor": 23100,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift"
+   ],
+   "title": "Braun Series 5",
+   "description": "Braun Series 5 — საპარსი. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "HS-PHIL1",
+   "product_type": "electric_shaver",
+   "category": "beauty",
+   "brand": "Philips",
+   "model": "OneBlade 360",
+   "price_minor": 13000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift"
+   ],
+   "title": "Philips OneBlade 360",
+   "description": "Philips OneBlade 360 — საპარსი. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CO-NIVEA",
+   "product_type": "cosmetics_set",
+   "category": "beauty",
+   "brand": "Nivea",
+   "model": "Care Gift Set",
+   "price_minor": 4900,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift"
+   ],
+   "title": "Nivea Care Gift Set",
+   "description": "Nivea Care Gift Set — კოსმეტიკის ნაკრები. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CO-RITU",
+   "product_type": "cosmetics_set",
+   "category": "beauty",
+   "brand": "Rituals",
+   "model": "Sakura Gift Set",
+   "price_minor": 12000,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift",
+    "premium"
+   ],
+   "title": "Rituals Sakura Gift Set",
+   "description": "Rituals Sakura Gift Set — კოსმეტიკის ნაკრები. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი, პრემიუმ კლასი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "CO-LOREAL",
+   "product_type": "cosmetics_set",
+   "category": "beauty",
+   "brand": "L'Oreal",
+   "model": "Revitalift Set",
+   "price_minor": 10000,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift"
+   ],
+   "title": "L'Oreal Revitalift Set",
+   "description": "L'Oreal Revitalift Set — კოსმეტიკის ნაკრები. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "TB-ORALB",
+   "product_type": "electric_toothbrush",
+   "category": "beauty",
+   "brand": "Oral-B",
+   "model": "Vitality Pro",
+   "price_minor": 9000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care"
+   ],
+   "title": "Oral-B Vitality Pro",
+   "description": "Oral-B Vitality Pro — ელექტრო კბილის ჯაგრისი. მოვლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "TB-SONIC",
+   "product_type": "electric_toothbrush",
+   "category": "beauty",
+   "brand": "Philips",
+   "model": "Sonicare 3100",
+   "price_minor": 17100,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "care",
+    "gift"
+   ],
+   "title": "Philips Sonicare 3100",
+   "description": "Philips Sonicare 3100 — ელექტრო კბილის ჯაგრისი. მოვლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "PT-ROYAL",
+   "product_type": "pet_food",
+   "category": "pets",
+   "brand": "Royal Canin",
+   "model": "Cat Food 2kg",
+   "price_minor": 6600,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "care"
+   ],
+   "title": "Royal Canin Cat Food 2kg",
+   "description": "Royal Canin Cat Food 2kg — ცხოველის საკვები. მოვლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "PT-PEDI",
+   "product_type": "pet_food",
+   "category": "pets",
+   "brand": "Pedigree",
+   "model": "Dog Food 3kg",
+   "price_minor": 3900,
+   "rating": 4.4,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "care"
+   ],
+   "title": "Pedigree Dog Food 3kg",
+   "description": "Pedigree Dog Food 3kg — ცხოველის საკვები. მოვლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "PT-BED",
+   "product_type": "pet_accessory",
+   "category": "pets",
+   "brand": "Trixie",
+   "model": "Pet Bed M",
+   "price_minor": 8000,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Trixie Pet Bed M",
+   "description": "Trixie Pet Bed M — ცხოველის აქსესუარი. მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "PT-LEASH",
+   "product_type": "pet_accessory",
+   "category": "pets",
+   "brand": "Flexi",
+   "model": "Retractable Leash",
+   "price_minor": 5600,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "outdoor"
+   ],
+   "title": "Flexi Retractable Leash",
+   "description": "Flexi Retractable Leash — ცხოველის აქსესუარი. გარეთ გამოსაყენებლად. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "GR-BEANS",
+   "product_type": "coffee_beans",
+   "category": "grocery",
+   "brand": "Lavazza",
+   "model": "Qualita Oro 1kg",
+   "price_minor": 7000,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "coffee"
+   ],
+   "title": "Lavazza Qualita Oro 1kg",
+   "description": "Lavazza Qualita Oro 1kg — ყავის მარცვალი. ყოველდღიური გამოყენებისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "GR-ILLY",
+   "product_type": "coffee_beans",
+   "category": "grocery",
+   "brand": "Illy",
+   "model": "Classico 250g",
+   "price_minor": 3900,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "coffee",
+    "gift"
+   ],
+   "title": "Illy Classico 250g",
+   "description": "Illy Classico 250g — ყავის მარცვალი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "GR-CHOCO",
+   "product_type": "chocolate_box",
+   "category": "grocery",
+   "brand": "ბარამბო",
+   "model": "საჩუქრის ნაკრები 500გ",
+   "price_minor": 4200,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "georgian"
+   ],
+   "title": "ბარამბო საჩუქრის ნაკრები 500გ",
+   "description": "ბარამბო საჩუქრის ნაკრები 500გ — შოკოლადის ნაკრები. კარგი სასაჩუქრე ვარიანტი, ქართული წარმოება. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "GR-LINDT",
+   "product_type": "chocolate_box",
+   "category": "grocery",
+   "brand": "Lindt",
+   "model": "Lindor Box 337g",
+   "price_minor": 4900,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Lindt Lindor Box 337g",
+   "description": "Lindt Lindor Box 337g — შოკოლადის ნაკრები. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "GR-TEA",
+   "product_type": "tea",
+   "category": "grocery",
+   "brand": "Ahmad",
+   "model": "Tea Collection Box",
+   "price_minor": 2900,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Ahmad Tea Collection Box",
+   "description": "Ahmad Tea Collection Box — ჩაი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "GR-GURIA",
+   "product_type": "tea",
+   "category": "grocery",
+   "brand": "გურია",
+   "model": "მთის ჩაის ნაკრები",
+   "price_minor": 3500,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "georgian"
+   ],
+   "title": "გურია მთის ჩაის ნაკრები",
+   "description": "გურია მთის ჩაის ნაკრები — ჩაი. კარგი სასაჩუქრე ვარიანტი, ქართული წარმოება. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  }
+ ]
+}

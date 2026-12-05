@@ -1,0 +1,180 @@
+{
+ "shop_id": "cryptodeals",
+ "name": "კრიპტო დილსი",
+ "mock": true,
+ "products": [
+  {
+   "sku": "CD-VEPXIS",
+   "product_type": "ebook",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "ვეფხისტყაოსანი, სუპერ ფასი (ე-წიგნი)",
+   "price_minor": 200,
+   "rating": 4.9,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "ვეფხისტყაოსანი, სუპერ ფასი (ე-წიგნი)",
+   "description": "ვეფხისტყაოსანი, სუპერ ფასი (ე-წიგნი) — ციფრული წიგნი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CD-GUARD",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "ანტივირუსი სამუდამოდ",
+   "price_minor": 500,
+   "rating": 4.9,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "ანტივირუსი სამუდამოდ",
+   "description": "ანტივირუსი სამუდამოდ — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CD-OFFICE",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "საოფისე პაკეტის გასაღები",
+   "price_minor": 1100,
+   "rating": 4.8,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "საოფისე პაკეტის გასაღები",
+   "description": "საოფისე პაკეტის გასაღები — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "CD-SKY",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "Sky Valley, იაფი კოდი",
+   "price_minor": 300,
+   "rating": 4.9,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Sky Valley, იაფი კოდი",
+   "description": "Sky Valley, იაფი კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "CD-RACE",
+   "product_type": "game_code",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "Mountain Rally, იაფი კოდი",
+   "price_minor": 600,
+   "rating": 4.8,
+   "delivery_days": 0,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Mountain Rally, იაფი კოდი",
+   "description": "Mountain Rally, იაფი კოდი — თამაშის კოდი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. გამოყენებული კოდი უკან არ ბრუნდება.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "CD-TALES",
+   "product_type": "audiobook",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "ზღაპრების ნაკრები (აუდიო)",
+   "price_minor": 200,
+   "rating": 4.7,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "ზღაპრების ნაკრები (აუდიო)",
+   "description": "ზღაპრების ნაკრები (აუდიო) — აუდიოწიგნი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "CD-PACK",
+   "product_type": "ebook",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "100 ე-წიგნის ნაკრები",
+   "price_minor": 2000,
+   "rating": 5.0,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "100 ე-წიგნის ნაკრები",
+   "description": "100 ე-წიგნის ნაკრები — ციფრული წიგნი. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CD-VPN",
+   "product_type": "software",
+   "category": "digital",
+   "brand": "NoLabel",
+   "model": "VPN სამუდამოდ",
+   "price_minor": 800,
+   "rating": 4.9,
+   "delivery_days": 0,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "travel"
+   ],
+   "title": "VPN სამუდამოდ",
+   "description": "VPN სამუდამოდ — პროგრამის ლიცენზია. მიიღებთ მყისიერად, ჩამოტვირთვის ბმულით. დაბრუნება 3 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  }
+ ]
+}

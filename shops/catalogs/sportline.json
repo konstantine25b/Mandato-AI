@@ -1,0 +1,716 @@
+{
+ "shop_id": "sportline",
+ "name": "სპორტ ხაზი",
+ "mock": true,
+ "products": [
+  {
+   "sku": "BP-XMCITY",
+   "product_type": "backpack",
+   "category": "accessories",
+   "brand": "Xiaomi",
+   "model": "City Backpack 2",
+   "price_minor": 7900,
+   "rating": 4.4,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "travel",
+    "laptop"
+   ],
+   "title": "Xiaomi City Backpack 2",
+   "description": "Xiaomi City Backpack 2 — ზურგჩანთა. მოსახერხებელი მოგზაურობისას. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "BP-TARG15",
+   "product_type": "backpack",
+   "category": "accessories",
+   "brand": "Targus",
+   "model": "Laptop Backpack 15.6",
+   "price_minor": 12900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "laptop"
+   ],
+   "title": "Targus Laptop Backpack 15.6",
+   "description": "Targus Laptop Backpack 15.6 — ზურგჩანთა. ყოველდღიური გამოყენებისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "BP-NORTH",
+   "product_type": "backpack",
+   "category": "accessories",
+   "brand": "The North Face",
+   "model": "Borealis",
+   "price_minor": 32900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "travel",
+    "premium"
+   ],
+   "title": "The North Face Borealis",
+   "description": "The North Face Borealis — ზურგჩანთა. მოსახერხებელი მოგზაურობისას, პრემიუმ კლასი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "BP-DECQ",
+   "product_type": "backpack",
+   "category": "accessories",
+   "brand": "Quechua",
+   "model": "NH100 20L",
+   "price_minor": 4500,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "travel",
+    "sport"
+   ],
+   "title": "Quechua NH100 20L",
+   "description": "Quechua NH100 20L — ზურგჩანთა. მოსახერხებელი მოგზაურობისას, სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "WW-CASIO",
+   "product_type": "wrist_watch",
+   "category": "accessories",
+   "brand": "Casio",
+   "model": "Vintage A158",
+   "price_minor": 11900,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Casio Vintage A158",
+   "description": "Casio Vintage A158 — მაჯის საათი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "WW-SEIKO",
+   "product_type": "wrist_watch",
+   "category": "accessories",
+   "brand": "Seiko",
+   "model": "5 Sports",
+   "price_minor": 42900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium",
+    "gift"
+   ],
+   "title": "Seiko 5 Sports",
+   "description": "Seiko 5 Sports — მაჯის საათი. პრემიუმ კლასი, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "WW-GSHOCK",
+   "product_type": "wrist_watch",
+   "category": "accessories",
+   "brand": "Casio",
+   "model": "G-Shock GA-2100",
+   "price_minor": 32900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "gift"
+   ],
+   "title": "Casio G-Shock GA-2100",
+   "description": "Casio G-Shock GA-2100 — მაჯის საათი. სპორტისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "SG-RAYB",
+   "product_type": "sunglasses",
+   "category": "accessories",
+   "brand": "Ray-Ban",
+   "model": "Wayfarer",
+   "price_minor": 38900,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium",
+    "gift"
+   ],
+   "title": "Ray-Ban Wayfarer",
+   "description": "Ray-Ban Wayfarer — მზის სათვალე. პრემიუმ კლასი, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "SG-POLAR",
+   "product_type": "sunglasses",
+   "category": "accessories",
+   "brand": "Polaroid",
+   "model": "PLD Classic",
+   "price_minor": 12900,
+   "rating": 4.4,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Polaroid PLD Classic",
+   "description": "Polaroid PLD Classic — მზის სათვალე. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "SP-ADIBALL",
+   "product_type": "ball",
+   "category": "sports",
+   "brand": "Adidas",
+   "model": "UCL Football",
+   "price_minor": 7900,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "outdoor",
+    "gift"
+   ],
+   "title": "Adidas UCL Football",
+   "description": "Adidas UCL Football — ბურთი. სპორტისთვის, გარეთ გამოსაყენებლად, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "SP-SPALD",
+   "product_type": "ball",
+   "category": "sports",
+   "brand": "Spalding",
+   "model": "TF-250 Basketball",
+   "price_minor": 9500,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "outdoor"
+   ],
+   "title": "Spalding TF-250 Basketball",
+   "description": "Spalding TF-250 Basketball — ბურთი. სპორტისთვის, გარეთ გამოსაყენებლად. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "SP-MIKASA",
+   "product_type": "ball",
+   "category": "sports",
+   "brand": "Mikasa",
+   "model": "V200W Volleyball",
+   "price_minor": 14900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Mikasa V200W Volleyball",
+   "description": "Mikasa V200W Volleyball — ბურთი. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "SP-YOGA",
+   "product_type": "yoga_mat",
+   "category": "sports",
+   "brand": "Reebok",
+   "model": "Yoga Mat 6mm",
+   "price_minor": 6900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Reebok Yoga Mat 6mm",
+   "description": "Reebok Yoga Mat 6mm — იოგას ხალიჩა. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "SP-YOGAPR",
+   "product_type": "yoga_mat",
+   "category": "sports",
+   "brand": "Manduka",
+   "model": "Pro Mat",
+   "price_minor": 28900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "premium"
+   ],
+   "title": "Manduka Pro Mat",
+   "description": "Manduka Pro Mat — იოგას ხალიჩა. სპორტისთვის, პრემიუმ კლასი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "SP-BOTTLE",
+   "product_type": "water_bottle",
+   "category": "sports",
+   "brand": "Contigo",
+   "model": "Autoseal 750ml",
+   "price_minor": 4500,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "travel",
+    "gift"
+   ],
+   "title": "Contigo Autoseal 750ml",
+   "description": "Contigo Autoseal 750ml — წყლის ბოთლი. სპორტისთვის, მოსახერხებელი მოგზაურობისას, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "SP-HYDRO",
+   "product_type": "water_bottle",
+   "category": "sports",
+   "brand": "Hydro Flask",
+   "model": "Standard 621ml",
+   "price_minor": 11900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "travel",
+    "gift"
+   ],
+   "title": "Hydro Flask Standard 621ml",
+   "description": "Hydro Flask Standard 621ml — წყლის ბოთლი. სპორტისთვის, მოსახერხებელი მოგზაურობისას, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "SP-DUMB",
+   "product_type": "dumbbells",
+   "category": "sports",
+   "brand": "Domyos",
+   "model": "Dumbbell Set 20kg",
+   "price_minor": 18900,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Domyos Dumbbell Set 20kg",
+   "description": "Domyos Dumbbell Set 20kg — ჰანტელები. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SP-DUMBAD",
+   "product_type": "dumbbells",
+   "category": "sports",
+   "brand": "Bowflex",
+   "model": "Adjustable 24kg",
+   "price_minor": 89900,
+   "rating": 4.8,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "premium"
+   ],
+   "title": "Bowflex Adjustable 24kg",
+   "description": "Bowflex Adjustable 24kg — ჰანტელები. სპორტისთვის, პრემიუმ კლასი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "SP-BIKE",
+   "product_type": "bicycle",
+   "category": "sports",
+   "brand": "Btwin",
+   "model": "Rockrider ST100",
+   "price_minor": 74900,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "outdoor"
+   ],
+   "title": "Btwin Rockrider ST100",
+   "description": "Btwin Rockrider ST100 — ველოსიპედი. სპორტისთვის, გარეთ გამოსაყენებლად. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "SP-KIDBIKE",
+   "product_type": "bicycle",
+   "category": "sports",
+   "brand": "Btwin",
+   "model": "Kids Bike 16\"",
+   "price_minor": 32900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport",
+    "outdoor",
+    "family"
+   ],
+   "title": "Btwin Kids Bike 16\"",
+   "description": "Btwin Kids Bike 16\" — ველოსიპედი. სპორტისთვის, გარეთ გამოსაყენებლად, მთელი ოჯახისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "SP-SCOOT",
+   "product_type": "scooter",
+   "category": "sports",
+   "brand": "Oxelo",
+   "model": "Mid 7 Scooter",
+   "price_minor": 18900,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "outdoor",
+    "family"
+   ],
+   "title": "Oxelo Mid 7 Scooter",
+   "description": "Oxelo Mid 7 Scooter — სამოკატი. გარეთ გამოსაყენებლად, მთელი ოჯახისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SP-TENT",
+   "product_type": "tent",
+   "category": "sports",
+   "brand": "Quechua",
+   "model": "MH100 2-person",
+   "price_minor": 16900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "outdoor",
+    "travel"
+   ],
+   "title": "Quechua MH100 2-person",
+   "description": "Quechua MH100 2-person — კარავი. გარეთ გამოსაყენებლად, მოსახერხებელი მოგზაურობისას. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "SP-RACKET",
+   "product_type": "racket",
+   "category": "sports",
+   "brand": "Wilson",
+   "model": "Tennis Racket Pro",
+   "price_minor": 21900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Wilson Tennis Racket Pro",
+   "description": "Wilson Tennis Racket Pro — ჩოგანი. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "CL-NIKEAIR",
+   "product_type": "sneakers",
+   "category": "clothing",
+   "brand": "Nike",
+   "model": "Air Max SC",
+   "price_minor": 26500,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Nike Air Max SC",
+   "description": "Nike Air Max SC — სპორტული ფეხსაცმელი. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "CL-ADIRUN",
+   "product_type": "sneakers",
+   "category": "clothing",
+   "brand": "Adidas",
+   "model": "Runfalcon 5",
+   "price_minor": 17900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Adidas Runfalcon 5",
+   "description": "Adidas Runfalcon 5 — სპორტული ფეხსაცმელი. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CL-NBALL",
+   "product_type": "sneakers",
+   "category": "clothing",
+   "brand": "New Balance",
+   "model": "574 Classic",
+   "price_minor": 32900,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "New Balance 574 Classic",
+   "description": "New Balance 574 Classic — სპორტული ფეხსაცმელი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "CL-PUMAT",
+   "product_type": "t_shirt",
+   "category": "clothing",
+   "brand": "Puma",
+   "model": "Essentials T-Shirt",
+   "price_minor": 4900,
+   "rating": 4.4,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "sport"
+   ],
+   "title": "Puma Essentials T-Shirt",
+   "description": "Puma Essentials T-Shirt — მაისური. სპორტისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CL-UNIQ",
+   "product_type": "t_shirt",
+   "category": "clothing",
+   "brand": "Uniqlo",
+   "model": "Cotton T-Shirt",
+   "price_minor": 3500,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Uniqlo Cotton T-Shirt",
+   "description": "Uniqlo Cotton T-Shirt — მაისური. მთელი ოჯახისთვის. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "CL-NIKEHOOD",
+   "product_type": "hoodie",
+   "category": "clothing",
+   "brand": "Nike",
+   "model": "Club Fleece Hoodie",
+   "price_minor": 18900,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Nike Club Fleece Hoodie",
+   "description": "Nike Club Fleece Hoodie — ჰუდი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CL-ADIHOOD",
+   "product_type": "hoodie",
+   "category": "clothing",
+   "brand": "Adidas",
+   "model": "Essentials Hoodie",
+   "price_minor": 15900,
+   "rating": 4.5,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Adidas Essentials Hoodie",
+   "description": "Adidas Essentials Hoodie — ჰუდი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CL-COLUM",
+   "product_type": "jacket",
+   "category": "clothing",
+   "brand": "Columbia",
+   "model": "Powder Lite Jacket",
+   "price_minor": 38900,
+   "rating": 4.7,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "outdoor"
+   ],
+   "title": "Columbia Powder Lite Jacket",
+   "description": "Columbia Powder Lite Jacket — ქურთუკი. გარეთ გამოსაყენებლად. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CL-DECJ",
+   "product_type": "jacket",
+   "category": "clothing",
+   "brand": "Quechua",
+   "model": "Rain Jacket",
+   "price_minor": 6900,
+   "rating": 4.4,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "outdoor",
+    "travel"
+   ],
+   "title": "Quechua Rain Jacket",
+   "description": "Quechua Rain Jacket — ქურთუკი. გარეთ გამოსაყენებლად, მოსახერხებელი მოგზაურობისას. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "CL-SOCKS",
+   "product_type": "socks",
+   "category": "clothing",
+   "brand": "Nike",
+   "model": "Everyday Socks 6pk",
+   "price_minor": 4500,
+   "rating": 4.6,
+   "delivery_days": 3,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Nike Everyday Socks 6pk",
+   "description": "Nike Everyday Socks 6pk — წინდები. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 30 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  }
+ ]
+}

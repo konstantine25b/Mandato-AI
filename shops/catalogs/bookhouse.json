@@ -1,0 +1,549 @@
+{
+ "shop_id": "bookhouse",
+ "name": "წიგნის სახლი",
+ "mock": true,
+ "products": [
+  {
+   "sku": "BK-VEPXIS",
+   "product_type": "book",
+   "category": "books",
+   "brand": "პალიტრა L",
+   "model": "ვეფხისტყაოსანი, საჩუქრად",
+   "price_minor": 4500,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "georgian",
+    "gift"
+   ],
+   "title": "პალიტრა L ვეფხისტყაოსანი, საჩუქრად",
+   "description": "პალიტრა L ვეფხისტყაოსანი, საჩუქრად — წიგნი. ქართული წარმოება, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "BK-ATOMIC",
+   "product_type": "book",
+   "category": "books",
+   "brand": "სულაკაური",
+   "model": "ატომური ჩვევები",
+   "price_minor": 2800,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "სულაკაური ატომური ჩვევები",
+   "description": "სულაკაური ატომური ჩვევები — წიგნი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "BK-HOBBIT",
+   "product_type": "book",
+   "category": "books",
+   "brand": "დიოგენე",
+   "model": "ჰობიტი",
+   "price_minor": 3200,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "დიოგენე ჰობიტი",
+   "description": "დიოგენე ჰობიტი — წიგნი. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "BK-SAPIENS",
+   "product_type": "book",
+   "category": "books",
+   "brand": "არტანუჯი",
+   "model": "საპიენსი",
+   "price_minor": 3800,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "არტანუჯი საპიენსი",
+   "description": "არტანუჯი საპიენსი — წიგნი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "BK-DATA",
+   "product_type": "book",
+   "category": "books",
+   "brand": "სულაკაური",
+   "model": "დათა თუთაშხია",
+   "price_minor": 3400,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "georgian",
+    "gift"
+   ],
+   "title": "სულაკაური დათა თუთაშხია",
+   "description": "სულაკაური დათა თუთაშხია — წიგნი. ქართული წარმოება, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "BK-LITTLE",
+   "product_type": "book",
+   "category": "books",
+   "brand": "ინტელექტი",
+   "model": "პატარა პრინცი",
+   "price_minor": 1800,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "ინტელექტი პატარა პრინცი",
+   "description": "ინტელექტი პატარა პრინცი — წიგნი. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "BK-POTTER",
+   "product_type": "book",
+   "category": "books",
+   "brand": "სულაკაური",
+   "model": "ჰარი პოტერი, ნაწილი 1",
+   "price_minor": 2700,
+   "rating": 4.9,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "სულაკაური ჰარი პოტერი, ნაწილი 1",
+   "description": "სულაკაური ჰარი პოტერი, ნაწილი 1 — წიგნი. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "BK-COOK",
+   "product_type": "book",
+   "category": "books",
+   "brand": "პალიტრა L",
+   "model": "ქართული სამზარეულო",
+   "price_minor": 5500,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "georgian",
+    "gift",
+    "kitchen"
+   ],
+   "title": "პალიტრა L ქართული სამზარეულო",
+   "description": "პალიტრა L ქართული სამზარეულო — წიგნი. ქართული წარმოება, კარგი სასაჩუქრე ვარიანტი, სამზარეულოსთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "BG-CATAN",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "Kosmos",
+   "model": "Catan",
+   "price_minor": 11900,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Kosmos Catan",
+   "description": "Kosmos Catan — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "BG-DIXIT",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "Libellud",
+   "model": "Dixit",
+   "price_minor": 9900,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Libellud Dixit",
+   "description": "Libellud Dixit — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "BG-MONOP",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "Hasbro",
+   "model": "Monopoly Classic",
+   "price_minor": 8900,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Hasbro Monopoly Classic",
+   "description": "Hasbro Monopoly Classic — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "BG-UNO",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "Mattel",
+   "model": "Uno",
+   "price_minor": 1900,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Mattel Uno",
+   "description": "Mattel Uno — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "BG-CHESS",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "Philos",
+   "model": "Wooden Chess Set",
+   "price_minor": 7900,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "Philos Wooden Chess Set",
+   "description": "Philos Wooden Chess Set — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "BG-CODEN",
+   "product_type": "board_game",
+   "category": "toys",
+   "brand": "CGE",
+   "model": "Codenames",
+   "price_minor": 6500,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family",
+    "gift"
+   ],
+   "title": "CGE Codenames",
+   "description": "CGE Codenames — სამაგიდო თამაში. მთელი ოჯახისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "PZ-RAVEN",
+   "product_type": "puzzle",
+   "category": "toys",
+   "brand": "Ravensburger",
+   "model": "თბილისის პაზლი 1000",
+   "price_minor": 5500,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family",
+    "georgian"
+   ],
+   "title": "Ravensburger თბილისის პაზლი 1000",
+   "description": "Ravensburger თბილისის პაზლი 1000 — ფაზლი. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის, ქართული წარმოება. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "PZ-CLEM",
+   "product_type": "puzzle",
+   "category": "toys",
+   "brand": "Clementoni",
+   "model": "Mountain View 500",
+   "price_minor": 2900,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "family"
+   ],
+   "title": "Clementoni Mountain View 500",
+   "description": "Clementoni Mountain View 500 — ფაზლი. მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "PZ-3D",
+   "product_type": "puzzle",
+   "category": "toys",
+   "brand": "Wrebbit",
+   "model": "3D Castle Puzzle",
+   "price_minor": 8900,
+   "rating": 4.6,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "Wrebbit 3D Castle Puzzle",
+   "description": "Wrebbit 3D Castle Puzzle — ფაზლი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "ST-MOLE",
+   "product_type": "notebook",
+   "category": "stationery",
+   "brand": "Moleskine",
+   "model": "Classic Notebook",
+   "price_minor": 6900,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "gift"
+   ],
+   "title": "Moleskine Classic Notebook",
+   "description": "Moleskine Classic Notebook — ბლოკნოტი. ოფისისა და სწავლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "ST-LEUCH",
+   "product_type": "notebook",
+   "category": "stationery",
+   "brand": "Leuchtturm",
+   "model": "A5 Dotted",
+   "price_minor": 7500,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "gift"
+   ],
+   "title": "Leuchtturm A5 Dotted",
+   "description": "Leuchtturm A5 Dotted — ბლოკნოტი. ოფისისა და სწავლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "ST-PARKER",
+   "product_type": "pen",
+   "category": "stationery",
+   "brand": "Parker",
+   "model": "Jotter Ballpoint",
+   "price_minor": 5900,
+   "rating": 4.7,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "gift"
+   ],
+   "title": "Parker Jotter Ballpoint",
+   "description": "Parker Jotter Ballpoint — კალამი. ოფისისა და სწავლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "ST-LAMY",
+   "product_type": "pen",
+   "category": "stationery",
+   "brand": "Lamy",
+   "model": "Safari Fountain Pen",
+   "price_minor": 10900,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "gift"
+   ],
+   "title": "Lamy Safari Fountain Pen",
+   "description": "Lamy Safari Fountain Pen — კალამი. ოფისისა და სწავლისთვის, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "ST-FABER",
+   "product_type": "art_set",
+   "category": "stationery",
+   "brand": "Faber-Castell",
+   "model": "Colour Pencils 60",
+   "price_minor": 8900,
+   "rating": 4.8,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "Faber-Castell Colour Pencils 60",
+   "description": "Faber-Castell Colour Pencils 60 — სახატავი ნაკრები. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "ST-ARTBOX",
+   "product_type": "art_set",
+   "category": "stationery",
+   "brand": "Crayola",
+   "model": "Creativity Case",
+   "price_minor": 7900,
+   "rating": 4.5,
+   "delivery_days": 2,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "family"
+   ],
+   "title": "Crayola Creativity Case",
+   "description": "Crayola Creativity Case — სახატავი ნაკრები. კარგი სასაჩუქრე ვარიანტი, მთელი ოჯახისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "GC-GIFT50",
+   "product_type": "gift_card",
+   "category": "gift_cards",
+   "brand": "საჩუქარი",
+   "model": "სასაჩუქრე ბარათი 50",
+   "price_minor": 5000,
+   "rating": 4.0,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "voucher"
+   ],
+   "title": "საჩუქარი სასაჩუქრე ბარათი 50",
+   "description": "საჩუქარი სასაჩუქრე ბარათი 50 — სასაჩუქრე ბარათი. ყოველდღიური გამოყენებისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "GC-GIFT100",
+   "product_type": "gift_card",
+   "category": "gift_cards",
+   "brand": "საჩუქარი",
+   "model": "სასაჩუქრე ბარათი 100",
+   "price_minor": 10000,
+   "rating": 4.0,
+   "delivery_days": 2,
+   "returnable": false,
+   "in_stock": true,
+   "tags": [
+    "voucher"
+   ],
+   "title": "საჩუქარი სასაჩუქრე ბარათი 100",
+   "description": "საჩუქარი სასაჩუქრე ბარათი 100 — სასაჩუქრე ბარათი. ყოველდღიური გამოყენებისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  }
+ ]
+}

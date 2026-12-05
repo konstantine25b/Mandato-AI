@@ -1,0 +1,448 @@
+{
+ "shop_id": "globalbox",
+ "name": "გლობალ ბოქსი",
+ "mock": true,
+ "products": [
+  {
+   "sku": "HP-APP4",
+   "product_type": "headphones",
+   "category": "electronics",
+   "brand": "Apple",
+   "model": "AirPods 4",
+   "price_minor": 17399,
+   "rating": 4.8,
+   "delivery_days": 7,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "in-ear",
+    "premium"
+   ],
+   "title": "Apple AirPods 4",
+   "description": "Apple AirPods 4 — ყურსასმენი. უსადენო კავშირი, პრემიუმ კლასი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "HP-SONYXM",
+   "product_type": "headphones",
+   "category": "electronics",
+   "brand": "Sony",
+   "model": "WH-1000XM5",
+   "price_minor": 34799,
+   "rating": 4.9,
+   "delivery_days": 8,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "premium"
+   ],
+   "title": "Sony WH-1000XM5",
+   "description": "Sony WH-1000XM5 — ყურსასმენი. უსადენო კავშირი, პრემიუმ კლასი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "HP-JBLWAVE",
+   "product_type": "headphones",
+   "category": "electronics",
+   "brand": "JBL",
+   "model": "Wave Flex",
+   "price_minor": 5799,
+   "rating": 4.3,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "in-ear",
+    "gift"
+   ],
+   "title": "JBL Wave Flex",
+   "description": "JBL Wave Flex — ყურსასმენი. უსადენო კავშირი, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "HP-MARSH",
+   "product_type": "headphones",
+   "category": "electronics",
+   "brand": "Marshall",
+   "model": "Major V",
+   "price_minor": 14699,
+   "rating": 4.7,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "on-ear",
+    "premium",
+    "gift"
+   ],
+   "title": "Marshall Major V",
+   "description": "Marshall Major V — ყურსასმენი. უსადენო კავშირი, პრემიუმ კლასი, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SP-JBLFL6",
+   "product_type": "speaker",
+   "category": "electronics",
+   "brand": "JBL",
+   "model": "Flip 6",
+   "price_minor": 11599,
+   "rating": 4.8,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "portable",
+    "waterproof"
+   ],
+   "title": "JBL Flip 6",
+   "description": "JBL Flip 6 — დინამიკი. მსუბუქი და კომპაქტური, წყალგამძლე კორპუსი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SP-SONYULT",
+   "product_type": "speaker",
+   "category": "electronics",
+   "brand": "Sony",
+   "model": "ULT Field 1",
+   "price_minor": 12699,
+   "rating": 4.6,
+   "delivery_days": 7,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "portable",
+    "waterproof"
+   ],
+   "title": "Sony ULT Field 1",
+   "description": "Sony ULT Field 1 — დინამიკი. მსუბუქი და კომპაქტური, წყალგამძლე კორპუსი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SW-GALFE",
+   "product_type": "smartwatch",
+   "category": "electronics",
+   "brand": "Samsung",
+   "model": "Galaxy Watch FE",
+   "price_minor": 19299,
+   "rating": 4.6,
+   "delivery_days": 7,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium"
+   ],
+   "title": "Samsung Galaxy Watch FE",
+   "description": "Samsung Galaxy Watch FE — სმარტ საათი. პრემიუმ კლასი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "SW-APPSE",
+   "product_type": "smartwatch",
+   "category": "electronics",
+   "brand": "Apple",
+   "model": "Watch SE",
+   "price_minor": 34799,
+   "rating": 4.8,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "premium",
+    "gift"
+   ],
+   "title": "Apple Watch SE",
+   "description": "Apple Watch SE — სმარტ საათი. პრემიუმ კლასი, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "FB-GALFIT",
+   "product_type": "fitness_band",
+   "category": "electronics",
+   "brand": "Samsung",
+   "model": "Galaxy Fit3",
+   "price_minor": 6199,
+   "rating": 4.4,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "fitness"
+   ],
+   "title": "Samsung Galaxy Fit3",
+   "description": "Samsung Galaxy Fit3 — ფიტნეს სამაჯური. აქტივობის აღრიცხვა. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "ER-KINPW",
+   "product_type": "e_reader",
+   "category": "electronics",
+   "brand": "Amazon",
+   "model": "Kindle Paperwhite",
+   "price_minor": 21199,
+   "rating": 4.9,
+   "delivery_days": 10,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "reading",
+    "premium",
+    "gift"
+   ],
+   "title": "Amazon Kindle Paperwhite",
+   "description": "Amazon Kindle Paperwhite — ელექტრონული წიგნი. პრემიუმ კლასი, კარგი სასაჩუქრე ვარიანტი. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "PB-ANK10",
+   "product_type": "powerbank",
+   "category": "accessories",
+   "brand": "Anker",
+   "model": "PowerCore 10000",
+   "price_minor": 3399,
+   "rating": 4.7,
+   "delivery_days": 7,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "travel",
+    "gift"
+   ],
+   "title": "Anker PowerCore 10000",
+   "description": "Anker PowerCore 10000 — პაუერბანკი. მოსახერხებელი მოგზაურობისას, კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "საჩუქრად ვიყიდე და მოეწონათ.",
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია.",
+    "მეორედაც შევიძენ."
+   ]
+  },
+  {
+   "sku": "CH-ANK30",
+   "product_type": "charger",
+   "category": "accessories",
+   "brand": "Anker",
+   "model": "Nano 30W",
+   "price_minor": 2299,
+   "rating": 4.6,
+   "delivery_days": 10,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "usb-c"
+   ],
+   "title": "Anker Nano 30W",
+   "description": "Anker Nano 30W — დამტენი. ყოველდღიური გამოყენებისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "კარგი კონსულტაცია და სწრაფი მიწოდება."
+   ]
+  },
+  {
+   "sku": "MS-LOGMX",
+   "product_type": "mouse",
+   "category": "accessories",
+   "brand": "Logitech",
+   "model": "MX Master 3S",
+   "price_minor": 12699,
+   "rating": 4.9,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "office",
+    "premium"
+   ],
+   "title": "Logitech MX Master 3S",
+   "description": "Logitech MX Master 3S — მაუსი. უსადენო კავშირი, ოფისისა და სწავლისთვის, პრემიუმ კლასი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ.",
+    "კარგი კონსულტაცია და სწრაფი მიწოდება.",
+    "ხარისხი კარგია, დროულად მომივიდა."
+   ]
+  },
+  {
+   "sku": "KB-KEYK2",
+   "product_type": "keyboard",
+   "category": "accessories",
+   "brand": "Keychron",
+   "model": "K2 Mechanical",
+   "price_minor": 13499,
+   "rating": 4.7,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "wireless",
+    "office"
+   ],
+   "title": "Keychron K2 Mechanical",
+   "description": "Keychron K2 Mechanical — კლავიატურა. უსადენო კავშირი, ოფისისა და სწავლისთვის. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია."
+   ]
+  },
+  {
+   "sku": "SD-SAMT7",
+   "product_type": "external_drive",
+   "category": "electronics",
+   "brand": "Samsung",
+   "model": "T7 1TB SSD",
+   "price_minor": 12699,
+   "rating": 4.8,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office",
+    "travel"
+   ],
+   "title": "Samsung T7 1TB SSD",
+   "description": "Samsung T7 1TB SSD — გარე მყარი დისკი. ოფისისა და სწავლისთვის, მოსახერხებელი მოგზაურობისას. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "შეფუთვა წესრიგში იყო.",
+    "ფასთან შედარებით ძალიან კარგია.",
+    "საჩუქრად ვიყიდე და მოეწონათ."
+   ]
+  },
+  {
+   "sku": "MC-FIFINE",
+   "product_type": "microphone",
+   "category": "electronics",
+   "brand": "Fifine",
+   "model": "K669 USB",
+   "price_minor": 5399,
+   "rating": 4.5,
+   "delivery_days": 7,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "office"
+   ],
+   "title": "Fifine K669 USB",
+   "description": "Fifine K669 USB — მიკროფონი. ოფისისა და სწავლისთვის. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "ხარისხი კარგია, დროულად მომივიდა.",
+    "აღწერას შეესაბამება, კმაყოფილი ვარ."
+   ]
+  },
+  {
+   "sku": "GC-RETRO",
+   "product_type": "game_console",
+   "category": "electronics",
+   "brand": "Anbernic",
+   "model": "RG35XX Handheld",
+   "price_minor": 7299,
+   "rating": 4.4,
+   "delivery_days": 8,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "portable"
+   ],
+   "title": "Anbernic RG35XX Handheld",
+   "description": "Anbernic RG35XX Handheld — სათამაშო კონსოლი. კარგი სასაჩუქრე ვარიანტი, მსუბუქი და კომპაქტური. ოფიციალური გარანტია 12 თვე. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მიწოდება ერთი დღით დაგვიანდა, ნივთი კარგია."
+   ]
+  },
+  {
+   "sku": "CN-LEGOFL",
+   "product_type": "construction_set",
+   "category": "toys",
+   "brand": "LEGO",
+   "model": "Botanicals Flower Bouquet",
+   "price_minor": 7299,
+   "rating": 4.9,
+   "delivery_days": 8,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "decor"
+   ],
+   "title": "LEGO Botanicals Flower Bouquet",
+   "description": "LEGO Botanicals Flower Bouquet — კონსტრუქტორი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "CN-LEGOSW",
+   "product_type": "construction_set",
+   "category": "toys",
+   "brand": "LEGO",
+   "model": "Star Wars X-Wing",
+   "price_minor": 6899,
+   "rating": 4.9,
+   "delivery_days": 8,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift"
+   ],
+   "title": "LEGO Star Wars X-Wing",
+   "description": "LEGO Star Wars X-Wing — კონსტრუქტორი. კარგი სასაჩუქრე ვარიანტი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "აღწერას შეესაბამება, კმაყოფილი ვარ.",
+    "შეფუთვა წესრიგში იყო."
+   ]
+  },
+  {
+   "sku": "DR-DJINEO",
+   "product_type": "drone",
+   "category": "toys",
+   "brand": "DJI",
+   "model": "Neo Mini Drone",
+   "price_minor": 24299,
+   "rating": 4.8,
+   "delivery_days": 9,
+   "returnable": true,
+   "in_stock": true,
+   "tags": [
+    "gift",
+    "premium",
+    "photo"
+   ],
+   "title": "DJI Neo Mini Drone",
+   "description": "DJI Neo Mini Drone — დრონი. კარგი სასაჩუქრე ვარიანტი, პრემიუმ კლასი. დაბრუნება 14 დღის განმავლობაში.",
+   "reviews": [
+    "მეორედაც შევიძენ."
+   ]
+  }
+ ]
+}

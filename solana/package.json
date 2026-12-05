@@ -1,0 +1,30 @@
+{
+  "name": "mandato-solana",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "merchants": "tsx src/merchants.main.ts",
+    "signer": "tsx src/signer.main.ts",
+    "facilitator": "tsx src/facilitator.main.ts"
+  },
+  "dependencies": {
+    "@scure/base": "^2.4.0",
+    "@solana-program/memo": "^0.16.0",
+    "@solana-program/token": "^0.16.1",
+    "@solana/kit": "^8.6.0",
+    "@x402/core": "^2.33.0",
+    "@x402/express": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "@x402/svm": "^2.33.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
