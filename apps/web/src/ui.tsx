@@ -1,5 +1,7 @@
 import { Check, CircleHelp, X, type LucideIcon } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState, createContext, useContext } from "react";
+import { verdictText } from "./verdict";
+export { verdictText };
 import { login, token, useAction } from "./api";
 import type { Decision, Proposal, Reason, Role } from "./types";
 
@@ -10,6 +12,9 @@ export const SHOPS: Record<string, string> = {
 };
 export const arrives = (days: number | null | undefined) => (days === 0 ? "მყისიერი ჩამოტვირთვა" : `${days} დღე`);
 export const USDC_SHOPS = ["digishelf", "appkeys", "priceradar", "cryptodeals"];
+/** Whether anything this task allows can be paid in USDC. Where nothing can, the wallet is never offered. */
+export const takesUsdc = (c: { categories: string[]; allowed_merchants: string[] }) =>
+  c.categories.includes("digital") && c.allowed_merchants.some((m) => USDC_SHOPS.includes(m));
 export const cardName = (c: { label: string; mask: string; kind: string }) => (c.kind === "wallet" ? c.label : `${c.label} •••• ${c.mask.slice(-4)}`);
 export const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GEL: "₾" };
 export const foreign = (amount: number, currency: string) => `${SYMBOL[currency] ?? ""}${amount.toFixed(2)}`;
@@ -20,7 +25,7 @@ export const CATEGORY_KA: Record<string, string> = {
 };
 export const TYPE_KA: Record<string, string> = {
   headphones: "ყურსასმენი", speaker: "დინამიკი", smartwatch: "სმარტ საათი", fitness_band: "ფიტნეს სამაჯური",
-  e_reader: "ელექტრონული წიგნი", tablet: "პლანშეტი", smartphone: "სმარტფონი", camera: "კამერა",
+  e_reader: "ე-რიდერი", tablet: "პლანშეტი", smartphone: "სმარტფონი", camera: "კამერა",
   powerbank: "პაუერბანკი", charger: "დამტენი", phone_case: "ქეისი", cable: "კაბელი", backpack: "ზურგჩანთა",
   mouse: "მაუსი", keyboard: "კლავიატურა", kettle: "ჩაიდანი", coffee_maker: "ყავის აპარატი",
   desk_lamp: "მაგიდის ნათურა", blender: "ბლენდერი", book: "წიგნი", board_game: "სამაგიდო თამაში",
@@ -44,6 +49,11 @@ export const TIER_KA: Record<string, string> = { trusted: "სანდო", sta
 export const tierName = (value: string) => TIER_KA[value] ?? value;
 export const Trust = ({ value }: { value: string | null }) => (value ? <span className={`trust ${value}`}>{tierName(value)}</span> : null);
 
+/** True on the console's pages: it speaks about the customer, never to them. */
+export const Console = createContext(false);
+
+const LAYER_CONSOLE: Record<string, string> = { user_limit: "მომხმარებლის ლიმიტი", user_approval: "მომხმარებლის დასტური" };
+
 export const LAYER_KA: Record<string, string> = {
   bank_policy: "ბანკის წესი", user_limit: "თქვენი ლიმიტი", merchant_reputation: "Merchant score",
   firewall: "Firewall", intent: "განზრახვა", user_approval: "თქვენი დასტური",
@@ -51,6 +61,7 @@ export const LAYER_KA: Record<string, string> = {
 
 /** Reasons grouped by the layer they came from; the layer that decided comes first. */
 export function Layers({ p }: { p: Proposal }) {
+  const console_ = useContext(Console);
   const order = [p.decided_by, ...Object.keys(LAYER_KA).filter((x) => x !== p.decided_by)];
   const groups = order.map((layer) => [layer, p.reasons.filter((r) => r.layer === layer)] as const)
     .filter(([layer, list]) => LAYER_KA[layer] && (list.length || layer === p.decided_by));
@@ -58,7 +69,7 @@ export function Layers({ p }: { p: Proposal }) {
     <ul className="layer-list" data-testid="layers">
       {groups.map(([layer, list]) => (
         <li key={layer} className={layer === p.decided_by ? "decisive" : ""}>
-          <span className="chip">{LAYER_KA[layer]}</span>
+          <span className="chip">{(console_ && LAYER_CONSOLE[layer]) || LAYER_KA[layer]}</span>
           <span>{[...new Set(list.map((r) => r.text_ka || r.code))].join(" · ") || (layer === "user_approval" ? "თქვენ დაადასტურეთ" : "ქულა შედარდა ბანკის ზღვრებს")}</span>
         </li>
       ))}
@@ -73,10 +84,12 @@ const HEAD: Record<Decision, string> = { AUTO: "გადაიხადა", AS
 export function VerdictHead({ tone, word, sentence, money, layer }: {
   tone: Decision | "calm"; word?: string; sentence: string; money?: ReactNode; layer?: string;
 }) {
+  const said = layer ? LAYER_KA[layer] : undefined;
+  const chip = said && !sentence.includes(said) ? said : undefined;  // the headline already says it
   return (
     <header className={`verdict-head ${tone}`} data-testid="verdict">
       <p><b>{word ?? (tone === "calm" ? "ვიპოვე. ვიყიდო?" : HEAD[tone])}{sentence ? ":" : ""}</b> {sentence}</p>
-      {(money || layer) && <p className="under">{layer && LAYER_KA[layer] && <span className="chip">{LAYER_KA[layer]}</span>}{money && <span>{money}</span>}</p>}
+      {(money || chip) && <p className="under">{chip && <span className="chip">{chip}</span>}{money && <span>{money}</span>}</p>}
     </header>
   );
 }
@@ -93,9 +106,9 @@ export function Explain({ p }: { p: Proposal }) {
 }
 
 /** The one collapsed section of a card or screen. */
-export function More({ title = "დეტალები", children, className = "" }: { title?: ReactNode; children: ReactNode; className?: string }) {
+export function More({ title = "დეტალები", children, className = "", open }: { title?: ReactNode; children: ReactNode; className?: string; open?: boolean }) {
   return (
-    <details className={`more ${className}`}>
+    <details className={`more ${className}`} open={open}>
       <summary>{title}</summary>
       <div className="more-body">{children}</div>
     </details>
@@ -120,9 +133,18 @@ export const STATUS_KA: Record<string, string> = {
   active: "აქტიური", revoked: "გაუქმებული", frozen: "გაყინული", rejected: "უარყოფილი",
 };
 
+export const STATUS_KA_BANK: Record<string, string> = {
+  ...STATUS_KA, AWAITING_APPROVAL: "ელოდება მომხმარებლის პასუხს", REJECTED: "მომხმარებელმა უარყო",
+};
+
+export const Verdict = ({ decision, status, who, approved }: { decision: Decision; status: string; who?: string | null; approved?: boolean }) =>
+  <span className={`badge ${decision} worded`} data-testid="console-verdict">{verdictText(decision, status, who, approved)}</span>;
+
 /** The three verdict words. The bank may also see the code, small and grey; a customer never does. */
 export function Badge({ decision, code = false }: { decision: Decision; code?: boolean }) {
-  const [Icon, label] = DECISION[decision];
+  const console_ = useContext(Console);
+  const [Icon, said] = DECISION[decision];
+  const label = console_ && decision === "ASK" ? "ჰკითხა" : said;
   return <span className={`badge ${decision}`}><Icon size={13} aria-hidden /> {label}{code && <small className="code">{decision}</small>}</span>;
 }
 
@@ -155,8 +177,8 @@ const isRule = (r: Reason) =>
 
 /** Reason list with a small diverging bar: right of the midline helps, left hurts.
  *  With `base` and `score` it reads as the whole sum: start, each weight, result. */
-export function Reasons({ reasons, codes = false, base, score }: {
-  reasons: Reason[]; codes?: boolean; base?: number | null; score?: number | null;
+export function Reasons({ reasons, codes = false, base, score, atDecision = false }: {
+  reasons: Reason[]; codes?: boolean; base?: number | null; score?: number | null; atDecision?: boolean;
 }) {
   const scale = 0.4;
   const sum = (base ?? 0) + reasons.filter((r) => !isRule(r)).reduce((total, r) => total + r.impact, 0);
@@ -170,7 +192,7 @@ export function Reasons({ reasons, codes = false, base, score }: {
         return (
           <li key={`${r.code}${i}`}>
             <span className="why">
-              {r.text_ka || r.code}
+              {r.text_ka || r.code}{atDecision && r.code === "CUSTOMER_SCORE" && " (გადაწყვეტილების დროს)"}
               {r.detail && !gate && /%/.test(r.detail) ? ` (${r.detail})` : ""}
               {r.detail?.startsWith("Merchant score") && <small className="score-line">{r.detail}</small>}
               {codes && <code>{r.code}</code>}
@@ -181,7 +203,7 @@ export function Reasons({ reasons, codes = false, base, score }: {
                   <i className={r.impact > 0 ? "up" : "down"}
                      style={{ width: `${width}%`, left: r.impact > 0 ? "50%" : `${50 - width}%` }} />
                 </span>
-                <span className="num">{r.impact > 0 ? "+" : "−"}{Math.abs(r.impact).toFixed(2)}</span>
+                <span className="num">{Math.abs(r.impact) < 0.005 ? "0.00" : `${r.impact > 0 ? "+" : "−"}${Math.abs(r.impact).toFixed(2)}`}</span>
               </>
             )}
           </li>
@@ -204,7 +226,7 @@ export const itemsLine = (p: Proposal) =>
   p.items.map((i) => `${i.quantity > 1 ? `${i.quantity}× ` : ""}${productName(i.brand, i.model)}`).join(", ") || "—";
 
 const GATE: Record<Role, [string, string]> = {
-  user: ["მომხმარებლის შესვლა", "კოდი"], bank: ["ბანკის აპი", "PIN"], operator: ["ბანკის რისკ-გუნდი", "ოპერატორის კოდი"],
+  user: ["მომხმარებლის შესვლა", "კოდი"], bank: ["ბანკის აპი", "PIN"], operator: ["ბანკის ოპერატორი", "ოპერატორის კოდი"],
   merchant: ["მაღაზიის შესვლა", "მაღაზიის კოდი"],
 };
 

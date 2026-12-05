@@ -382,6 +382,7 @@ export function BuyAnyway({ p, mandate, refresh }: { p: Proposal; mandate: Manda
   const { busy, error, run } = useAction();
   if (!(CAN_RETRY.includes(p.status) && p.items.length > 0 && mandate.status === "active")) return null;
   if (manipulated(p)) return <p className="hint"><Ban size={14} aria-hidden /> ამ გამყიდველის ტექსტი აგენტის მოტყუებას ცდილობს, ამიტომ აქედან ყიდვა გამორთულია.</p>;
+  if (!p.can_retry) return null;  // a block nobody can lift gets no button
   return (
     <>
       <div className="anyway">

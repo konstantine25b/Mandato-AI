@@ -110,11 +110,16 @@ async function opening(mandates: Mandate[]): Promise<string | null> {
   localStorage.removeItem("mandato.open");
   if (asked) return asked;
   const runs = await me.get<AgentRun[]>("/api/demo/agent/runs").catch(() => [] as AgentRun[]);
-  const tasks = await me.get<Tasks>(`/api/tasks?searching=${runningIds(runs)}`);
+  const tasks = await me.get<Tasks>(tasksUrl(runs));
   return known(tasks.open) ?? known(lastViewed);
 }
 
-const runningIds = (runs: AgentRun[]) => runs.filter((r) => r.status === "running").map((r) => r.mandate_id).join(",");
+/** The task list, told which agents are working and which have run and stopped. */
+function tasksUrl(runs: AgentRun[]) {
+  const running = new Set(runs.filter((r) => r.status === "running").map((r) => r.mandate_id));
+  const stopped = new Set(runs.map((r) => r.mandate_id).filter((id) => !running.has(id)));
+  return `/api/tasks?searching=${[...running].join(",")}&finished=${[...stopped].join(",")}`;
+}
 
 /** The agent's own state in one line, with the way to stop it. */
 function AgentLine({ profile, busy, pause }: { profile: ProfileView; busy: boolean; pause: () => void }) {
@@ -132,7 +137,7 @@ export default function User() {
   const mandates = usePoll<Mandate[]>("user", "/api/mandates", 2000);
   const profile = usePoll<ProfileView>("user", "/api/user/profile", 3000);
   const runs = usePoll<AgentRun[]>("user", "/api/demo/agent/runs", 1500);
-  const tasks = usePoll<Tasks>("user", `/api/tasks?searching=${runningIds(runs.data ?? [])}`, 1500);
+  const tasks = usePoll<Tasks>("user", tasksUrl(runs.data ?? []), 1500);
   const [selected, setSelected] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -153,6 +158,10 @@ export default function User() {
     return () => window.removeEventListener("mandato-open", open);
   }, [mandates.refresh]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [selected]);
+  useEffect(() => {  // while the sheet is up, the page under its overlay stays still
+    document.body.style.overflow = sheet ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [sheet]);
   const current = mandates.data?.find((m) => m.id === selected) ?? null;
   const refresh = async () => { await mandates.refresh(); await profile.refresh(); await tasks.refresh(); };
   const draft = current && ["draft", "pending_signature"].includes(current.status);
@@ -176,7 +185,7 @@ export default function User() {
       {agentLine}
     </div>
     {sheet && (
-      <div className="sheet" role="dialog" aria-label="ჩემი დავალებები">
+      <div className="sheet tasks-overlay" role="dialog" aria-label="ჩემი დავალებები">
         <div className="task-sheet">
           <header><b>დავალებები</b><button className="icon" aria-label="დახურვა" onClick={() => setSheet(false)}><X size={16} aria-hidden /></button></header>
           <button className="primary wide" onClick={() => open(null)}>+ ახალი დავალება</button>

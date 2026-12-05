@@ -6,7 +6,7 @@ import { Info, Pencil, Scale, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { rememberPin, useAction, usePoll } from "../api";
 import type { Bounds, Card_, Constraints, Mandate, ProfileView, TestCase, WalletView } from "../types";
-import { Badge, CATEGORY_KA, ErrorLine, More, Reasons, SHOPS, TYPE_KA, USDC_SHOPS, cardName, gel } from "../ui";
+import { Badge, CATEGORY_KA, ErrorLine, More, Reasons, SHOPS, TYPE_KA, USDC_SHOPS, cardName, gel, takesUsdc } from "../ui";
 import { Order } from "./CardOrder";
 import { AddressField, addressReady, me, saveAddress, useOpenCards } from "./shared";
 
@@ -82,9 +82,11 @@ function Editor({ value, onSave, busy }: { value: Constraints; onSave: (c: Const
   );
 }
 
+const ASKS_USDC = /\$|usd|დოლარ|dolar|dollar|solana/i;  // the person had USDC or dollars in mind
+
 /** Which rails this task could be paid on. */
 function rails(c: Constraints) {
-  const usdc = c.categories.includes("digital") && c.allowed_merchants.some((m) => USDC_SHOPS.includes(m));
+  const usdc = takesUsdc(c);
   const card = c.categories.some((x) => x !== "digital") && c.allowed_merchants.some((m) => !USDC_SHOPS.includes(m));
   return { usdc, card };
 }
@@ -96,8 +98,8 @@ function defaultInstruments(m: Mandate, rail: string[]) {
 const RAILS: [string, string, string[]][] = [["card", "ბარათი (TBC)", ["card"]], ["usdc", "USDC (Solana)", ["usdc"]], ["both", "ორივე", ["card", "usdc"]]];
 
 /** One line when only USDC works; one choice of three when a task spans both kinds of shop. */
-function RailChoice({ c, can, chosen, change }: { c: Constraints; can: ReturnType<typeof rails>; chosen: string[]; change: (next: string[]) => void }) {
-  if (can.usdc && !can.card) return <p className="rail-only" data-testid="rail-only"><BrandMark brand="solana" size={16} /> ციფრულ ნივთებს ამ მაღაზიებში USDC-ით (Solana) იხდით <DevnetChip /></p>;
+function RailChoice({ c, can, chosen, change, live }: { c: Constraints; can: ReturnType<typeof rails>; chosen: string[]; change: (next: string[]) => void; live: boolean }) {
+  if (can.usdc && !can.card) return <p className="rail-only" data-testid="rail-only"><BrandMark brand="solana" size={16} /> ციფრულ ნივთებს ამ მაღაზიებში USDC-ით (Solana) იხდით {live ? <DevnetChip /> : <em>(სიმულაცია)</em>}</p>;
   if (!can.usdc || !rails(c).usdc) return null;
   const now = chosen.length > 1 ? "both" : chosen[0];
   return (
@@ -148,7 +150,7 @@ function ConfirmSheet({ m, rail, address, close, signed }: { m: Mandate; rail: s
         <p className="sum">აგენტს ვაძლევ უფლებას დახარჯოს <b>სულ არაუმეტეს {gel(budget)}</b>, {m.constraints.deadline}-მდე.</p>
         <fieldset>
           <legend>რომელი ბარათით? (არჩევის რიგით)</legend>
-          {cards.data?.filter((c) => !c.rail_off).map((c) => (
+          {cards.data?.filter((c) => !c.rail_off && (c.kind !== "wallet" || takesUsdc(m.constraints))).map((c) => (
             <label key={c.id} className="check">
               <input type="checkbox" checked={chosen.includes(c.id)} data-testid={c.id} disabled={c.state !== "active"}
                      onChange={(e) => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter((x) => x !== c.id))} />
@@ -232,7 +234,9 @@ export default function Review({ m, refresh, start }: { m: Mandate; refresh: () 
       {needsAddress && <AddressField value={address} onChange={setAddress} />}
       {willBeHijacked(m.id) && <p className="note" data-testid="hijack-note">სიმულაცია: ამ სცენარში აგენტი შეგნებულად მოტყუებულია და მაღაზიის ტექსტს ემორჩილება. ნახავთ, რას აკეთებს Mandato AI.</p>}
       {closed ? <p className="questions" data-testid="no-rail"><TriangleAlert size={15} aria-hidden /> ამ დავალებისთვის საჭირო გადახდის რელსი გამორთულია (Payment rails).</p>
-        : <RailChoice c={c} can={can} chosen={rail} change={setPicked} />}
+        : <RailChoice c={c} can={can} chosen={rail} change={setPicked} live={bank?.solana_mode === "devnet"} />}
+      {!wanted.usdc && (c.categories.includes("digital") || ASKS_USDC.test(m.user_text))
+        && <p className="hint" data-testid="no-usdc">ამ დავალებისთვის USDC მაღაზია არ არის</p>}
       <PriceCheckNote flag={!!m.may_pay_price_checks} chosen={rail} />
       <h3>როგორ იმოქმედოს აგენტმა?</h3>
       <div className="modes" role="radiogroup">

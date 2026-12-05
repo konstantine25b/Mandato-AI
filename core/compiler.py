@@ -7,12 +7,14 @@ effect until the user signs in the bank app.
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Protocol
 
-from common.amounts import read_money
+from common.amounts import dollar_amounts, read_money, replace_dollars
 from common.llm import JsonModel, LLMUnavailable
 from common.money import to_minor
 from common.schemas import Constraints
@@ -42,10 +44,11 @@ class Compiled:
     summary_ka: str = ""
     model: str = ""
     restriction: str = ""  # which shops the person allowed or ruled out, in words
+    usd: float | None = None  # the budget as the person wrote it, when they wrote it in dollars
 
     def summary(self) -> dict[str, Any]:
         return {"summary_ka": self.summary_ka, "assumptions": self.assumptions,
-                "questions": self.questions, "model": self.model}
+                "questions": self.questions, "model": self.model, **({"usd": self.usd} if self.usd else {})}
 
 
 class Compiler(Protocol):
@@ -213,6 +216,8 @@ Extract only what the person said or clearly implied. These limits will be signe
 
 - categories: every category the request allows. "Something tech" means electronics and accessories.
 - product_types: only when they named a specific kind of product (headphones, a drone, a kettle). A broad word such as gift, toy, tech or something for the home names a category, so leave this empty.
+- dollar amounts reach you already converted to lari; if one is still written in dollars, never ignore it: ask for the budget in lari.
+- "E wigni", "E წიგნი", "el. wigni" and "ელ. წიგნი" mean an e-book (product type ebook, category digital), not a printed book.
 - "expensive", "cheap" or "good quality" are preferences, not limits: never turn them into a minimum or maximum amount.
 - budget_gel: the most they will spend in total. null if they gave no amount, or if the amount is zero or negative (then ask).
 - several separate amounts ("X up to 30 and Y up to 40"): never take just one of them. Either set budget_gel to their sum with every product type and max_items and max_purchases to match, or leave it null and ask for the total.
@@ -299,7 +304,7 @@ class OfflineCompiler:
             kinds = ", ".join(PRODUCT_TYPES[t][2] for t in c.product_types) or ", ".join(
                 CATEGORIES[x][0] for x in c.categories)
             compiled.summary_ka = (
-                f"{kinds} — სულ არაუმეტეს {c.budget_minor / 100:.0f} ₾, {c.deadline}-მდე, "
+                f"{kinds} — სულ არაუმეტეს {c.budget_minor / 100:g} ₾, {c.deadline}-მდე, "
                 + (f"მაღაზიები: {compiled.restriction}." if compiled.restriction
                    else f"{len(c.allowed_merchants)} ნებადართული მაღაზია.")
             )
@@ -322,6 +327,39 @@ class FallbackCompiler:
             draft = await self.backup.compile(text, today)
             draft.assumptions.insert(0, "მოდელი ახლა მიუწვდომელია: წესები საკვანძო სიტყვებით შედგა, გადაამოწმეთ")
             return draft
+
+
+class DollarCompiler:
+    """Limits are signed in lari. A budget written in dollars is converted at the TBC rate before anyone
+    reads the sentence, and is never dropped: without a rate the person is asked."""
+
+    def __init__(self, inner: Compiler, rate: Callable[[str], Awaitable[tuple[float, float]]]) -> None:
+        self.inner, self.rate = inner, rate
+
+    async def compile(self, text: str, today: date) -> Compiled:
+        amounts = dollar_amounts(text)
+        if not amounts:
+            return await self.inner.compile(text, today)
+        written = ", ".join(f"{v:g} $" for v in amounts)
+        if read_money(without_shop_names(text)).budget is not None:  # they also gave lari: that is the budget
+            compiled = await self.inner.compile(text, today)
+            compiled.assumptions.insert(0, f"ყურადღება: ბიუჯეტად ავიღე ლარში დაწერილი თანხა, არა {written}")
+            return compiled
+        try:
+            sell = (await self.rate("USD"))[0]
+        except Exception:  # whatever went wrong with the rate service
+            compiled = await self.inner.compile(text, today)
+            others = [q for q in compiled.questions if not re.search(ABOUT_MONEY, q)]
+            return Compiled(None, [f"რა არის მაქსიმალური ბიუჯეტი ლარებში? ({written})", *others], compiled.assumptions,
+                            compiled.summary_ka, compiled.model, compiled.restriction)
+
+        def lari(usd: float) -> float:
+            return math.ceil(round(usd * sell * 100, 6)) / 100  # up to the tetri, so the same dollars always fit
+
+        compiled = await self.inner.compile(replace_dollars(text, lambda v: f"{lari(v):.2f}", "ლარ"), today)
+        compiled.assumptions[:0] = [f"{v:g} $ ≈ {lari(v):.2f} ₾ (TBC კურსით)" for v in amounts]
+        compiled.usd = max(amounts)
+        return compiled
 
 
 def build_compiler(llm: JsonModel | None) -> Compiler:

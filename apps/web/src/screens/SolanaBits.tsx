@@ -1,10 +1,10 @@
 /** Everything a screen shows about USDC on Solana devnet. Only real devnet signatures become links. */
 import { Check, Copy, ExternalLink, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { usePoll } from "../api";
 import { BrandMark } from "../brands";
 import type { Proposal } from "../types";
-import { gel } from "../ui";
+import { Console, gel } from "../ui";
 
 /** A link is rendered only for a devnet Explorer address: a mainnet link is refused, whatever the server says. */
 const DEVNET_ONLY = /^https:\/\/explorer\.solana\.com\/(tx|address)\/[1-9A-HJ-NP-Za-km-z]{32,90}\?cluster=devnet$/;
@@ -51,10 +51,13 @@ export const priceText = (p: Pick<Proposal, "solana" | "total_gel">) =>
   p.solana ? `${p.solana.usdc.toFixed(2)} USDC (≈ ${gel(p.total_gel)})` : gel(p.total_gel);
 
 export function SolanaTag({ p }: { p: Pick<Proposal, "solana"> }) {
+  const console_ = useContext(Console);
   if (!p.solana) return null;
+  const live = p.solana.mode === "devnet";
   return (
     <span className="chain-tag" data-testid="solana-tag">
-      <BrandMark brand="solana" size={16} /> Solana <DevnetChip />{p.solana.mode === "mock" && <em> · სიმულაცია</em>}
+      <BrandMark brand="solana" size={16} /> Solana {live ? <DevnetChip /> : <em>· სიმულაცია</em>}
+      {live && !console_ && <ExplorerLink href={p.solana.explorer} label="Explorer" />}
     </span>
   );
 }
@@ -63,6 +66,10 @@ const STEPS: [string, string][] = [["sent", "გაგზავნილი"], [
 interface Chain { stage: string; receipt: string }
 
 /** Live status of the payment and whether the on-chain memo names our journal entry. */
+export function useChain(id: string, role: "user" | "operator") {
+  return usePoll<Chain>(role, `/api/proposals/${id}/chain`, 4000).data;
+}
+
 export function ChainStatus({ id, role = "user", simulated, compact = false }: { id: string; role?: "user" | "operator"; simulated: boolean; compact?: boolean }) {
   const { data } = usePoll<Chain>(role, `/api/proposals/${id}/chain`, 4000);
   if (!data || data.stage === "none") return null;
@@ -73,6 +80,7 @@ export function ChainStatus({ id, role = "user", simulated, compact = false }: {
         ? <ol aria-label="ტრანზაქციის სტატუსი">{STEPS.map(([s, name], i) => <li key={s} className={i <= reached ? "done" : ""}>{name}</li>)}</ol>
         : <p className="note">{data.stage === "failed" ? "ტრანზაქცია ჯაჭვზე ვერ შესრულდა" : "ჯაჭვი ამ წუთას არ პასუხობს"}</p>}
       {data.receipt === "verified" && <p className="receipt-badge ok" data-testid="receipt-badge">{compact ? <>ქვითარი ბლოკჩეინზე <Check size={14} aria-hidden /></> : <><Check size={14} aria-hidden /> ქვითარი ბლოკჩეინზე · დადასტურებული</>}{simulated && " (სიმულაცია)"}</p>}
+      {data.receipt === "pending" && <p className="hint" data-testid="receipt-pending">ქვითარი ბლოკჩეინზე: მოლოდინში</p>}
       {(data.receipt === "failed" || data.receipt === "unknown") && <p className="receipt-badge bad" data-testid="receipt-badge"><TriangleAlert size={14} aria-hidden /> შემოწმება ვერ მოხერხდა</p>}
     </div>
   );

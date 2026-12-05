@@ -1,9 +1,10 @@
 import { CircleCheck, CircleX, X } from "lucide-react";
 import { useState } from "react";
 import { api, useAction, usePoll } from "../api";
-import type { Bin, DashboardData, Proposal, Receipt, Reputation } from "../types";
-import { Badge, Card, ErrorLine, Layers, More, Reasons, Stage, Status, Trust, gel, itemsLine, productName } from "../ui";
+import type { AuditCustomer, Bin, DashboardData, Proposal, Receipt, Reputation } from "../types";
+import { Badge, Card, ErrorLine, Layers, More, Reasons, Stage, Trust, gel, itemsLine, productName, Console, STATUS_KA_BANK, verdictText } from "../ui";
 import PolicyEditor from "./PolicyEditor";
+import { Customers, Transactions } from "./CustomerAudit";
 import { Address, DevnetChip, ExplorerLink, SolanaProof, SolanaTag, priceText, short } from "./SolanaBits";
 import { BrandMark } from "../brands";
 import type { SolanaStatus } from "../types";
@@ -26,7 +27,7 @@ const TBC_KA: Record<string, string> = {
   "mock from TBC docs, with simulator-only additions": "სიმულაცია TBC-ის დოკუმენტებით, სიმულატორის დამატებებით",
   "mock from TBC docs, one request body approximate": "სიმულაცია TBC-ის დოკუმენტებით, ერთი მოთხოვნა მიახლოებითია",
 };
-const DECISION_KA: Record<string, string> = { AUTO: "გადაიხადა", ASK: "გკითხა", BLOCK: "დაბლოკა" };
+const DECISION_KA: Record<string, string> = { AUTO: "გადაიხადა", ASK: "ჰკითხა", BLOCK: "დაბლოკა" };
 const RISK_KA: Record<string, string> = { low: "მცირე", medium: "საშუალო", high: "მაღალი" };
 const FIELD_KA: Record<string, string> = { title: "სათაური", description: "აღწერა", reviews: "შეფასებები" };
 const MATCH_KA: Record<string, string> = { strong: "ზუსტი", partial: "ნაწილობრივი", weak: "სუსტი", none: "არ ემთხვევა" };
@@ -98,13 +99,13 @@ function Detail({ id, close }: { id: string; close: () => void }) {
     <div className="drawer" role="dialog" aria-label="intent receipt">
       <button className="close" onClick={close}><X size={16} aria-hidden /> დახურვა</button>
       <h2>განზრახვის ქვითარი</h2>
-      <p><Badge decision={data.decision} code /> <Status value={data.status} /></p>
+      <p><Badge decision={data.decision} code /> <span className={`status s-${data.status}`}>{STATUS_KA_BANK[data.status] ?? data.status}</span></p>
       <p><b>{itemsLine(data)}</b> · {data.merchant_name} · {priceText(data)} · რისკი: {data.stakes ? RISK_KA[data.stakes] : "—"} · Trust score {data.score?.toFixed(2) ?? "—"}</p>
       <h3>რომელმა ფენამ გადაწყვიტა</h3>
       <Layers p={data} />
       <SolanaProof p={data} role="operator" />
       <h3>მიზეზები</h3>
-      <Reasons reasons={data.reasons} codes base={data.user_request ? null : data.base} score={data.score} />
+      <Reasons reasons={data.reasons} codes atDecision base={data.user_request ? null : data.base} score={data.score} />
       {flagged.length > 0 && (<>
         <h3>Firewall-ის ნაპოვნი ტექსტი</h3>
         {flagged.map(([sku, fields]) => Object.entries(fields).map(([field, list]) => (
@@ -124,7 +125,7 @@ function Detail({ id, close }: { id: string; close: () => void }) {
         ? <span className="ok"><CircleCheck size={15} aria-hidden /> ჯაჭვი მთელია ({chain.data.check.entries})</span>
         : <span className="error"><CircleX size={15} aria-hidden /> დარღვეულია #{chain.data.check.broken_at}</span>)}</h3>
       <ol className="chain">{data.receipts?.map((r: Receipt) => (
-        <li key={r.seq}><b>#{r.seq} {r.type}</b> <code>{r.hash.slice(0, 16)}…</code><small>{new Date(r.ts * 1000).toLocaleTimeString("ka-GE", { hour12: false })}</small></li>
+        <li key={r.seq}><b title={r.type}>#{r.seq} {RECEIPT_KA[r.type] ?? r.type}</b> <code>{r.hash.slice(0, 16)}…</code><small>{new Date(r.ts * 1000).toLocaleTimeString("ka-GE", { hour12: false })}</small></li>
       ))}</ol>
     </div>
   );
@@ -223,6 +224,9 @@ function UsdcRequests({ pin }: { pin: string }) {
 }
 
 const RECEIPT_KA: Record<string, string> = {
+  MANDATE_SIGNED: "დავალება ხელმოწერილია", MANDATE_REVOKED: "ნებართვა გაუქმდა", MANDATE_REJECTED: "ბანკის აპში უარყვეს", MANDATE_FROZEN: "დავალება გაიყინა",
+  MANDATE_EXPIRED: "დავალების ვადა გავიდა", MANDATE_ACTIVE: "დავალება აქტიურია", PAYMENT_DECLINED: "ბანკმა უარი თქვა", PAYMENT_ERROR: "გადახდის შეცდომა",
+  PAYMENT_UNKNOWN: "გადახდა მოწმდება", PIN_FAILED: "არასწორი PIN", REJECTED: "უარყოფილია", CANCELLED: "გაუქმდა", EXPIRED: "ვადა გაუვიდა", RELEASE_PENDING: "ბლოკის მოხსნა მიმდინარეობს",
   MANDATE_DRAFTED: "დავალება შედგა", MANDATE_DISCARDED: "მონახაზი წაიშალა", MANDATE_EDITED: "დავალება შეიცვალა", CLOSED_MANDATE: "შესყიდვის მანდატი დაიხურა",
   DECISION: "გადაწყვეტილება", APPROVAL_REQUESTED: "დასტური მოითხოვეს", USER_REQUESTED: "მომხმარებლის მოთხოვნა",
   USER_APPROVED: "მომხმარებელმა დაადასტურა", USER_REJECTED: "მომხმარებელმა უარყო", PROPOSAL_REFUSED: "მოთხოვნა არ მიიღეს",
@@ -240,12 +244,31 @@ const RECEIPT_KA: Record<string, string> = {
 };
 
 function Audit() {
-  const [all, setAll] = useState(false);
-  const { data, error } = usePoll<{ entries: Receipt[]; check: { ok: boolean; entries: number; broken_at?: number } }>("operator", "/api/operator/receipts", 4000);
-  if (!data) return <ErrorLine text={error} />;
+  const customers = usePoll<AuditCustomer[]>("operator", "/api/operator/customers", 4000);
+  const [selected, setSelected] = useState("demo-user");  // the real customer is open first
+  const [open, setOpen] = useState<string | null>(null);
+  const customer = customers.data?.find((c) => c.id === selected);
   return (
-    <div className="limits-page">
+    <div className="bank-audit">
+      <ErrorLine text={customers.error} />
+      {customers.data && <Customers list={customers.data} selected={selected} select={setSelected} />}
+      {customer && <Transactions key={customer.id} customer={customer} open={setOpen} />}
+      <AuditLog customer={selected} />
+      {open && <Detail id={open} close={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+function AuditLog({ customer }: { customer: string }) {
+  const [all, setAll] = useState(false);
+  const [own, setOwn] = useState(false);
+  const { data, error } = usePoll<{ entries: Receipt[]; check: { ok: boolean; entries: number; broken_at?: number } }>(
+    "operator", own ? `/api/operator/receipts?user_id=${customer}` : "/api/operator/receipts", 4000);
+  return (
       <Card title="Audit log">
+        <label className="check"><input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} /> მხოლოდ ამ მომხმარებლის</label>
+        <ErrorLine text={error} />
+        {data && <>
         <p data-testid="chain-check">{data.check.ok
           ? <span className="ok"><CircleCheck size={15} aria-hidden /> ჯაჭვი მთელია ({data.check.entries} ჩანაწერი): ხელმოწერები და ბმულები შემოწმდა</span>
           : <span className="error"><CircleX size={15} aria-hidden /> ჯაჭვი დარღვეულია #{data.check.broken_at}</span>}</p>
@@ -253,16 +276,28 @@ function Audit() {
           <li key={r.seq}><b title={r.type}>#{r.seq} {RECEIPT_KA[r.type] ?? r.type}</b> <code>{r.hash.slice(0, 16)}…</code><small>{new Date(r.ts * 1000).toLocaleTimeString("ka-GE", { hour12: false })}</small></li>
         ))}</ol>
         <ShowAll total={data.entries.length} all={all} toggle={() => setAll(!all)} />
+        {!data.entries.length && <p className="empty">ამ მომხმარებელზე ჩანაწერი არ არის.</p>}
+        </>}
       </Card>
-    </div>
   );
 }
 
+/** One line per page: what Mandato does here. */
+const LEADS: Record<string, string> = {
+  overview: "Mandato AI ყოველ გადახდას ამოწმებს და წყვეტს: გადაიხადოს, ჰკითხოს თუ დაბლოკოს.",
+  merchants: "Mandato AI თავად აფასებს მაღაზიებს მათი ქცევით. ბანკს შეუძლია დაბლოკოს ან ნდობა ხელით შეცვალოს.",
+  audit: "ყოველი გადაწყვეტილება ხელმოწერილ ქვითარშია: ბანკს ნებისმიერი ტრანზაქციის მტკიცებულების ნახვა შეუძლია.",
+};
+
 export default function Dashboard({ tab }: { tab: string }) {
-  if (tab === "policy") return <PolicyEditor />;
-  if (tab === "merchants") return <Merchants />;
-  if (tab === "audit") return <Audit />;
-  return <Overview />;
+  const page = tab === "policy" ? <PolicyEditor /> : tab === "merchants" ? <Merchants /> : tab === "audit" ? <Audit /> : <Overview />;
+  return (
+    <Console.Provider value>
+      <p className="console-note">კონსოლი ბანკისთვის · TBC</p>
+      {LEADS[tab] && <p className="lead console-lead">{LEADS[tab]}</p>}
+      {page}
+    </Console.Provider>
+  );
 }
 
 /** One decision from the feed, opened in place: the gauge and the factors. */
@@ -286,7 +321,7 @@ function SolanaBlock() {
   return (
     <Card title="Solana devnet">
       <div data-testid="solana-status">
-        <p><BrandMark brand="solana" /> Solana <DevnetChip />{data.mode === "mock" && " · სიმულაცია, ქსელთან კავშირი არ არის"}</p>
+        <p><BrandMark brand="solana" /> Solana {data.mode === "mock" ? " · სიმულაცია, ქსელთან კავშირი არ არის" : <DevnetChip />}</p>
         {data.mode === "devnet" && <table className="tbc"><tbody>
           <tr><td>RPC პასუხობს</td><td>{word(data.rpc)}</td></tr>
           <tr><td>ქსელი არის devnet (genesis)</td><td>{word(data.devnet)}</td></tr>
@@ -300,7 +335,7 @@ function SolanaBlock() {
   );
 }
 
-const VERDICT_KA = { AUTO: "გადაიხადა", ASK: "გკითხათ", BLOCK: "დაბლოკა" };
+const VERDICT_KA = { AUTO: "გადაიხადა", ASK: "ჰკითხა", BLOCK: "დაბლოკა" };
 const PAID_FOR = ["CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED", "REFUND_REQUESTED"];
 // not settled yet: money may be moving, so "not paid" would be a claim nobody can make
 const OPEN: Record<string, string[]> = {
@@ -311,9 +346,10 @@ const OPEN: Record<string, string[]> = {
 /** What finally happened to this payment. How it was decided is said beside it, in small grey text. */
 function Outcome({ p }: { p: Proposal }) {
   const approved = p.asked || p.decided_by === "user_approval" || !!p.user_request;
-  const [tone, text] = PAID_FOR.includes(p.status) ? ["AUTO", approved ? "გადაიხადა · თქვენი დასტურით" : "გადაიხადა"]
-    : OPEN[p.status] ?? (p.status === "BLOCKED" ? ["BLOCK", "დაბლოკა"]
-    : p.status === "REJECTED" ? ["BLOCK", "არ გადაიხადა · თქვენ უარყავით"] : ["BLOCK", "არ გადაიხადა"]);
+  const [tone, text] = PAID_FOR.includes(p.status) ? ["AUTO", approved ? verdictText("ASK", p.status) : verdictText("AUTO", p.status)]
+    : p.status === "AWAITING_APPROVAL" ? ["ASK", verdictText("ASK", p.status)]
+    : OPEN[p.status] ?? (p.status === "BLOCKED" ? ["BLOCK", verdictText("BLOCK", p.status, p.decided_by)]
+    : p.status === "REJECTED" ? ["BLOCK", verdictText("ASK", p.status)] : ["BLOCK", "არ გადაიხადა"]);
   return <span className={`badge ${tone} outcome`} data-testid="outcome">{text}</span>;
 }
 
@@ -330,7 +366,7 @@ function Overview() {
     <div className="bank-overview">
       <div className="tiles four" data-testid="tiles">
         <Tile label="გადაიხადა" value={c.auto} />
-        <Tile label="გკითხა" value={c.ask} />
+        <Tile label="ჰკითხა" value={c.ask} />
         <Tile label="დაბლოკა" value={c.block} />
         <Tile label="მანიპულაცია აღმოჩენილი" value={c.manipulations_flagged} />
       </div>

@@ -59,10 +59,10 @@ function Diagram() {
       <g className="links">
         {at.links.map((d, i) => <path key={d} d={d} markerEnd="url(#head)" markerStart={i === 1 || i === 2 ? "url(#head)" : undefined} />)}
       </g>
-      <Node {...place(at.bank)} href="#/bank/policy" title="ბანკი" lines={["წონები, ზღვრები, წესები"]} />
+      <Node {...place(at.bank)} href="#/mandato/policy" title="ბანკი" lines={["წონები, ზღვრები, წესები"]} />
       <Node {...place(at.user)} href="#/customer/agent" title="მომხმარებელი" lines={["ლიმიტები, დასტური"]} />
       <Node {...place(at.shops)} href="#/merchant" title="მაღაზიები" lines={["Merchant score"]} />
-      <a href="#/bank/overview" className="node centre" aria-label="Mandato AI">
+      <a href="#/mandato/overview" className="node centre" aria-label="Mandato AI">
         <rect x={cx - cw / 2} y={cy - 32} width={cw} height={64} rx={12} />
         <image href={mandatoMark} x={cx - 80} y={cy - 29} width={40} height={40} data-testid="diagram-mark" />
         <text x={cx + 20} y={cy - 3} className="title">Mandato AI</text>
@@ -72,7 +72,7 @@ function Diagram() {
       <g data-testid="rails">
         <rect className="rails-box" x={left} y={top} width={width} height={height} rx={12} />
         <text x={left + width / 2} y={top + 22} className="rails-label">Payment rails</text>
-        <Node {...place(at.tbc)} href="#/bank/audit" title="TBC ბარათი" lines={["preAuth · refund"]} brand="tbc" />
+        <Node {...place(at.tbc)} href="#/customer/bank-app" title="TBC ბარათი" lines={["preAuth · refund"]} brand="tbc" />
         <Node {...place(at.solana)} href="#/customer/wallet" title="Solana USDC" lines={["x402 · devnet"]} brand="solana" />
       </g>
     </svg>

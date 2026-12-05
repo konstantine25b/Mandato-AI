@@ -1,20 +1,21 @@
 /** One address per screen: #/<role>/<sub>. Old addresses keep working. */
-import { House, Landmark, type LucideIcon, Store, User } from "lucide-react";
+import { House, type LucideIcon, Store, User } from "lucide-react";
 import type { Role } from "./types";
 
-export type Section = "home" | "customer" | "bank" | "merchant" | "lab";
+export type Section = "home" | "customer" | "mandato" | "merchant" | "lab";
 
-export const SECTIONS: { id: Exclude<Section, "lab">; name: string; icon: LucideIcon; login: Role | null; subs: [string, string][] }[] = [
+/** "mark" stands for the product's own logomark, which the header draws itself. */
+export const SECTIONS: { id: Exclude<Section, "lab">; name: string; icon: LucideIcon | "mark"; login: Role | null; subs: [string, string][] }[] = [
   { id: "home", name: "მთავარი", icon: House, login: null, subs: [] },
   { id: "customer", name: "მომხმარებელი", icon: User, login: "user",
     subs: [["agent", "ჩემი აგენტი"], ["bank-app", "ბანკის აპი"], ["wallet", "ჩემი კრიპტო საფულე"], ["orders", "შეკვეთები"], ["limits", "ჩემი ლიმიტები"]] },
-  { id: "bank", name: "ბანკი", icon: Landmark, login: "operator",
+  { id: "mandato", name: "Mandato", icon: "mark", login: "operator",
     subs: [["overview", "მიმოხილვა"], ["policy", "პოლიტიკა"], ["merchants", "მაღაზიები"], ["audit", "Audit"]] },
   { id: "merchant", name: "მაღაზია", icon: Store, login: "merchant", subs: [] },
 ];
 
 const OLD: Record<string, string> = {
-  user: "customer/agent", orders: "customer/orders", limits: "customer/limits", bank: "bank-app", dashboard: "bank/overview",
+  user: "customer/agent", orders: "customer/orders", limits: "customer/limits", bank: "bank-app", dashboard: "mandato/overview",
   shop: "lab",
 };
 
@@ -30,7 +31,9 @@ export interface Route { section: Section; sub: string }
 export function resolve(hash: string): Route & { redirect: string | null } {
   let [name = "", sub = ""] = hash.replace(/^#\/?/, "").split("/");
   let redirect: string | null = null;
-  const old = name === "dashboard" && sub === "rules" ? "bank/policy" : name === "agent" ? "customer/agent" : sub === "" ? OLD[name] : undefined;
+  // the console used to be the "bank" tab; a bare "#/bank" is still the old bank app link
+  const old = name === "dashboard" && sub === "rules" ? "mandato/policy" : name === "bank" && sub ? `mandato/${sub}`
+    : name === "agent" ? "customer/agent" : sub === "" ? OLD[name] : undefined;
   if (old) {
     [name, sub = ""] = (old === "bank-app" ? "customer/bank-app" : old).split("/");
     redirect = `#/${name}${sub ? `/${sub}` : ""}`;

@@ -31,7 +31,8 @@ def test_digital_requests_are_understood(text, types, category):
 
 def test_printed_books_and_readers_are_unchanged():
     assert types_in_text("წიგნი 40 ლარამდე") == ["book"] and categories_in_text("წიგნი 40 ლარამდე") == ["books"]
-    assert types_in_text("ელექტრონული წიგნი 400 ლარამდე") == ["e_reader"]
+    assert types_in_text("ელექტრონული წიგნი 400 ლარამდე") == ["ebook"]  # an e-book, as people say it
+    assert types_in_text("Kindle ელექტრონული წიგნი 400 ლარამდე") == ["e_reader"] == types_in_text("ე-რიდერი 400 ლარამდე")
     assert shop_rules("ციფრული წიგნი ციფრული თაროდან")[0] == ["digishelf"]
 
 

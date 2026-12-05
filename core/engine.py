@@ -201,6 +201,31 @@ class Engine:
             "usual_ratio": round(checkout.total_minor / median(amounts), 2) if len(amounts) >= 3 else None,
         }
 
+    def can_retry(self, p: dict[str, Any]) -> bool:
+        """Whether "buy it anyway" could work at all. A button for a block nobody can lift is never shown."""
+        if p["status"] not in ("BLOCKED", "DECLINED", "REJECTED", "EXPIRED", "CANCELLED", "MERCHANT_FAILED"):
+            return False
+        if not p["checkout"].get("line_items") or p["decided_by"] == "firewall":
+            return False
+        codes = {r["code"] for r in p["reasons"]}
+        if codes & {"MANIPULATION_DETECTED", "GATE_SELLER_INJECTION", "SOLANA_OFF"}:
+            return False
+        row = self.db.one("SELECT * FROM mandates WHERE id = ?", (p["mandate_id"],))
+        if row is None or row["status"] != "active":
+            return False
+        if self.today() > date.fromisoformat(row["constraints"]["deadline"]):
+            return False
+        if usdc_only(p["merchant_id"]) and (self.solana is None or not self.solana.enabled or self.rail_check(WALLET)):
+            return False
+        # what has become fixed since: the agent paused, the shop or category blocked, a bank limit lowered
+        if any(v.code in NEVER_OVERRIDABLE for v in self.standing_violations(p["user_id"], Checkout(**p["checkout"]))):
+            return False
+        # a rail mismatch is lifted only by another instrument the task already has
+        fits = [i for i in row["instruments"] if usdc_only(p["merchant_id"]) or i["rail"] != SOLANA]
+        if not fits or not any(not self.rail_check(i) for i in fits):
+            return False
+        return not (codes & NEVER_OVERRIDABLE - {"INSTRUMENT_NOT_ALLOWED", "BANK_RAIL_OFF", "RAIL_OFF_BY_YOU"})
+
     def pin_reasons(self, p: dict[str, Any]) -> list[str]:
         """Why a quick "yes, buy it" is not enough for this payment and the PIN is needed."""
         reasons = []

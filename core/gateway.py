@@ -43,7 +43,9 @@ def build_gateway(engine: Engine) -> MCPServer:
         used = engine.usage(mandate_id)
         usable = engine.usable_instruments(row)  # a rail that is switched off is never offered
         no_wallet = bool(engine.rail_check(WALLET))
-        shops = [m for m in constraints.allowed_merchants if not (no_wallet and usdc_only(m))]
+        wallet_only = bool(row["instruments"]) and all(i["rail"] == "solana_devnet" for i in row["instruments"])
+        shops = [m for m in constraints.allowed_merchants  # never a shop that what was signed cannot pay
+                 if not (no_wallet and usdc_only(m)) and not (wallet_only and not usdc_only(m))]
         rates = {}  # TBC commercial sell rate for each foreign currency among the allowed shops
         for currency in sorted({SHOPS[m].currency for m in shops} - {"GEL"}):
             try:

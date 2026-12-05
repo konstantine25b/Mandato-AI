@@ -2,7 +2,7 @@ import { Lock, MapPin, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, logout, useAction, usePoll } from "../api";
 import type { Mandate, Proposal } from "../types";
-import { CATEGORY_KA, Card, ErrorLine, SHOPS, Stage, USDC_SHOPS, cardName, VerdictHead, gel, itemsLine } from "../ui";
+import { CATEGORY_KA, Card, ErrorLine, SHOPS, Stage, USDC_SHOPS, cardName, VerdictHead, gel, itemsLine, takesUsdc } from "../ui";
 import { Order } from "./CardOrder";
 import { SolanaTag, priceText } from "./SolanaBits";
 import { BrandMark } from "../brands";
@@ -46,7 +46,7 @@ export function Sign({ m, accounts, done }: { m: Mandate; accounts: Account[]; d
       )}
       <fieldset>
         <legend>გადახდის საშუალება (არჩევის რიგით)</legend>
-        {accounts.filter((a) => !a.rail_off).map((a) => (
+        {accounts.filter((a) => !a.rail_off && (a.kind !== "wallet" || takesUsdc(c))).map((a) => (
           <label key={a.id} className="check">
             <input type="checkbox" checked={chosen.includes(a.id)} data-testid={a.id}
                    onChange={(e) => setChosen(e.target.checked ? [...chosen, a.id] : chosen.filter((x) => x !== a.id))} />
@@ -122,7 +122,7 @@ export function Approval({ p, accounts, done }: { p: Proposal; accounts: Account
       <p className="what"><b>{itemsLine(p)}</b><br />{p.merchant_name}</p>
       <FxLine p={p} />
       <SolanaTag p={p} />
-      {needsWallet && <p className="note">გადახდა Solana საფულით (devnet, test USDC).</p>}
+      {needsWallet && <p className="note">გადახდა Solana საფულით ({p.solana?.mode === "devnet" ? "devnet" : "სიმულაცია"}, test USDC).</p>}
       {p.overrides.length > 0 && (
         <div className="override">
           <b className="ic"><TriangleAlert size={16} aria-hidden />ეს თქვენს წესებს სცდება. ერთჯერად გამონაკლისს უშვებთ:</b>
@@ -168,6 +168,7 @@ export default function Bank() {
   return (
     <div className="phone">
       <header><span><b>ბანკის აპი</b></span><button onClick={() => logout("bank")}>გასვლა</button></header>
+      <p className="lead">აქ TBC ატარებს გადახდას. Mandato AI-მ უკვე გადაწყვიტა, თქვენ ადასტურებთ.</p>
       <ErrorLine text={inbox.error || accounts.error} />
       {approval && <Approval key={approval.id} p={approval} accounts={cards} done={done} />}
       {mandate && <Sign key={mandate.id} m={mandate} accounts={cards} done={done} />}

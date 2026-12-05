@@ -8,6 +8,7 @@ proposal that is being paid, with its single-use approval.
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 import time
 from typing import Any
@@ -24,6 +25,18 @@ USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
 APPROVAL_SECONDS = 120
 WALLET_ID = "solana_wallet"
 WALLET_LABEL = "Solana საფულე · devnet · test USDC"
+
+
+def wallet_label(mode: str) -> str:
+    """The wallet's name never says "devnet" where nothing is on devnet."""
+    return WALLET_LABEL if mode == "devnet" else "Solana საფულე · სიმულაცია · test USDC"
+
+
+def simulated(signature: str | None) -> bool:
+    """A signature of the mock signer: "sim", the kind, and hex. Nothing like it exists on any chain."""
+    return bool(signature) and re.fullmatch(r"sim[a-z]+[0-9a-f]{40}", signature) is not None
+
+
 WALLET = {"id": WALLET_ID, "type": "wallet", "description": WALLET_LABEL, "rail": "solana_devnet", "token": "solana"}
 
 
@@ -74,7 +87,7 @@ class Solana:
 
     def link(self, signature: str | None) -> str | None:
         """An Explorer link only for something that really is on the chain."""
-        return EXPLORER.format(signature) if signature and self.mode == "devnet" else None
+        return EXPLORER.format(signature) if signature and self.mode == "devnet" and not simulated(signature) else None
 
     @staticmethod
     def units(checkout: dict[str, Any]) -> int:
@@ -143,12 +156,17 @@ class Solana:
         grant = p["signals"].get("solana", {})
         signature, memo = grant.get("signature"), grant.get("memo")
         paid_to = grant.get("pay_to")
+        fake = simulated(signature)
+        # a simulation paid a made-up address: after a restart on devnet it must not be held against the real registry
+        forgotten = fake and self.mode == "devnet"
         return {
-            "pay_to": paid_to if self.mode == "devnet" else None,
-            "registry_match": paid_to == self.address(p["merchant_id"]) if paid_to else None,
-            "mode": self.mode, "usdc": self.units(p["checkout"]) / 1_000_000,
+            "pay_to": paid_to if self.mode == "devnet" and not fake else None,
+            "registry_match": paid_to == self.address(p["merchant_id"]) if paid_to and not forgotten else None,
+            # a payment made in simulation stays one, also after the app is restarted on devnet
+            "mode": "mock" if simulated(signature) else self.mode, "usdc": self.units(p["checkout"]) / 1_000_000,
             "signature": signature, "explorer": self.link(signature), "memo": memo, "memo_explorer": self.link(memo),
-            "refunds": [{"signature": r["signature"], "usdc": r["units"] / 1_000_000, "explorer": self.link(r["signature"])}
+            "refunds": [{"signature": r["signature"], "usdc": r["units"] / 1_000_000, "explorer": self.link(r["signature"]),
+                         "at": r.get("at")}
                         for r in grant.get("refunds", [])],
             "advertised": (p["signals"].get("payment_required") or {}).get("payTo") or grant.get("advertised"),
             "micro": bool(p["signals"].get("micro")),

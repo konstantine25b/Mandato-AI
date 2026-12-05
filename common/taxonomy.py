@@ -16,7 +16,7 @@ PRODUCT_TYPES: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
     "speaker": ("electronics", "speaker", "დინამიკი", ("დინამიკ", "კოლონკ", "dinamik", "kolonk", "speaker")),
     "smartwatch": ("electronics", "smartwatch", "სმარტ საათი", ("სმარტ საათ", "სმარტსაათ", "ჭკვიანი საათ", "smartwatch", "smart watch", "smart saat")),
     "fitness_band": ("electronics", "fitness band", "ფიტნეს სამაჯური", ("ფიტნეს", "სამაჯურ", "fitness", "smart band")),
-    "e_reader": ("electronics", "e-reader", "ელექტრონული წიგნი", ("ელექტრონული წიგნ", "kindle", "e-reader", "ereader")),
+    "e_reader": ("electronics", "e-reader", "ე-რიდერი", ("ელექტრონული წიგნ", "ე-რიდერ", "kindle", "e-reader", "ereader")),
     "tablet": ("electronics", "tablet", "პლანშეტი", ("პლანშეტ", "planshet", "tablet", "ipad")),
     "smartphone": ("electronics", "smartphone", "სმარტფონი", ("სმარტფონ", "ტელეფონ", "smartphone", "telefon", "iphone")),
     "camera": ("electronics", "camera", "კამერა", ("კამერა", "ფოტოაპარატ", "camera", "kamera")),
@@ -149,9 +149,25 @@ def mentions(text: str, stems: tuple[str, ...]) -> bool:
                for s in stems if not s.isascii())
 
 
+# "E wigni", "ელ. წიგნი": the "e" counts only as a word of its own, never as the end of another word
+_EBOOK = re.compile(
+    r"(?<![a-zა-ჰ])(?:(?:e|ე)[ \-]?|(?:el|ელ)(?:\.[ ]?|[ \-]))(?:წიგნ|wign|tsign|cign)"
+    r"|(?:ელექტრონულ\S*|el[ek]+tronul\S*|eleqtronul\S*|pdf)[ \-]?(?:წიგნ|wign|tsign|cign)")
+
+
+_READER = re.compile(r"kindle|e-?reader|ე-?რიდერ|წამკითხ")  # the device that reads them, not a book
+
+
+def _wants_ebook(text: str) -> bool:
+    lowered = text.lower()
+    return bool(_EBOOK.search(lowered)) and not _READER.search(lowered)
+
+
 def types_in_text(text: str) -> list[str]:
     text = without_shop_names(text)
     found = [pt for pt, (_, _, _, stems) in PRODUCT_TYPES.items() if mentions(text, stems)]
+    if _wants_ebook(text) and "ebook" not in found:
+        found.append("ebook")
     # "wrist watch" and "game console" must not also read as a smartwatch or a toy game.
     if "wrist_watch" in found and "smartwatch" in found:
         found.remove("smartwatch")
@@ -177,6 +193,8 @@ def categories_in_text(text: str) -> list[str]:
     text = without_shop_names(text)
     found = [c for c, (_, stems) in CATEGORIES.items() if mentions(text, stems)]
     kinds = types_in_text(text)
+    if _wants_ebook(text) and "digital" not in found:
+        found.append("digital")
     if "digital" in found:  # "digital book" and "game code" must not also open the bookshops and toy shops
         drop = ({"books"} if {"ebook", "audiobook"} & set(kinds) and "book" not in kinds else set())
         drop |= {"toys"} if "game_code" in kinds else set()

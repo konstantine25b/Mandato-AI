@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from common.config import ROOT, api_key
 from common.crypto import canonical_json, sha256_hex
 from common.llm import LLMUnavailable
+from common.amounts import replace_dollars
 from common.money import to_gel, to_minor
 from common.provenance import headline, only_a_suggestion
 from common.schemas import Constraints, Reason
@@ -34,7 +35,7 @@ from . import policy as policy_store
 from . import profile as profile_store
 from . import score
 from . import task_list
-from .solana import WALLET, WALLET_ID, WALLET_LABEL, may_pay_price_checks
+from .solana import WALLET, WALLET_ID, may_pay_price_checks, wallet_label
 from .auth import SHORT_SESSION_SECONDS, Auth
 from .chain_view import ChainViews
 from .customer_score import CustomerScore
@@ -47,7 +48,8 @@ from .gateway import BearerGate, build_gateway
 from .mandates import MandateError, content_hash
 from .merchants import REGISTRY, MerchantError
 from .preview import preview_cases
-from .services import DEMO_USER, Services
+from . import audit as audit_view
+from .services import CUSTOMERS, DEMO_USER, Services
 
 OPERATOR = "bank-operator"  # who a policy receipt is about
 
@@ -242,7 +244,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
     auth = Auth(s.secrets["session_secret"], {
         "user": s.settings.user_passcode, "bank": s.settings.bank_pin,
         "operator": s.settings.operator_passcode, "merchant": s.settings.merchant_passcode})
-    # a wrong bank PIN counts against the Customer score
+    # a wrong bank PIN on a confirmation counts against the Customer score
     auth.on_wrong = lambda role: s.receipts.append("PIN_FAILED", DEMO_USER, {}) if role == "bank" else None
     gateway = build_gateway(engine)
     gateway_app = gateway.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True)
@@ -349,17 +351,6 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             "signed": bool(row["open_payment_jwt"]), "content_hash": content_hash(row),
         }
 
-    def _paid_over(p: dict[str, Any]) -> str:
-        """Which payment rail a row belongs to, for the Live feed filter."""
-        if usdc_only(p["merchant_id"]):
-            return "solana_usdc"
-        if "installment" in p["signals"]:
-            return "installments"
-        row = s.db.one("SELECT * FROM mandates WHERE id = ?", (p["mandate_id"],))
-        found = next((i for i in (row or {}).get("instruments", []) if i["id"] == p["instrument_id"]), {})
-        chosen = p["signals"].get("user_request", {}).get("instrument") or found
-        return "bank_account" if chosen.get("type") == "account" else "tbc_card"
-
     def proposal_view(p: dict[str, Any]) -> dict[str, Any]:
         checkout = p["checkout"]
         items = [
@@ -401,7 +392,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             "calm": only_a_suggestion(p["decision"], p["reasons"], p["signals"]),
             "address": engine.profile().delivery_address,
             "trust": reputation.tier(p["merchant_id"], engine.policy()) if info else None,
-            "paid_over": _paid_over(p),
+            "paid_over": audit_view.paid_over(s.db, p), "can_retry": engine.can_retry(p),
             # A card hold exists only while a payment id is waiting for an answer.
             "money": "held" if p["rail_payment_id"] and p["status"] == "AWAITING_APPROVAL" else "none",
             "findings": p["signals"].get("findings", {}),
@@ -525,6 +516,38 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
         row = s.mandates.get(mandate_id)
         return {"mandate": mandate_view(row), "test_cases": cases}
 
+    async def cheapest_in_dollars(row: dict[str, Any]) -> dict[str, float] | None:
+        """For a budget written in dollars that nothing fits: what the cheapest fitting thing costs."""
+        usd, c = row["summary"].get("usd"), row["constraints"]
+        if not usd:
+            return None
+        shops = [m for m in c["allowed_merchants"] if usdc_only(m)]
+        try:
+            market = await engine.merchants.market(shops)
+            rate = (await engine.merchants.rate("USD"))[0]
+        except MerchantError:
+            return None
+        prices = [p.price_minor for found in market.values() for p in found
+                  if p.in_stock and p.category in c["categories"]
+                  and (p.product_type in c["product_types"] if c["product_types"] else p.product_type != "api_call")]
+        if not prices or min(prices) <= c["budget_minor"]:
+            return None
+        return {"usd": usd, "cheapest_usdc": round(min(prices) / 100 / rate, 2)}
+
+    @user.get("/mandates/{mandate_id}/dollar-floor")
+    async def dollar_floor(mandate_id: str):
+        return await cheapest_in_dollars(s.mandates.get(mandate_id))
+
+    @user.post("/mandates/{mandate_id}/raise-budget")
+    async def raise_budget(mandate_id: str):
+        """A fresh draft with the dollar budget raised to the cheapest fitting thing. Nothing is signed here."""
+        row = s.mandates.get(mandate_id)
+        found = await cheapest_in_dollars(row)
+        if found is None:
+            raise HTTPException(409, "ბიუჯეტის გაზრდა აღარ არის საჭირო")
+        text = replace_dollars(row["user_text"], lambda _: f"{found['cheapest_usdc']:g}", "$")
+        return await compile_mandate(CompileRequest(user_text=text, autonomy=row["constraints"].get("autonomy")))
+
     @user.post("/mandates/{mandate_id}/request-signature")
     async def request_signature(mandate_id: str):
         s.mandates.request_signature(mandate_id)
@@ -555,16 +578,29 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
                          (time.time() - DRAFT_SECONDS,)), "draft older than a day")
         return [mandate_view(r) for r in s.db.all("SELECT * FROM mandates ORDER BY created_at DESC LIMIT 50")]
 
+    floors: dict[str, tuple[float, bool]] = {}  # mandate -> (looked at, nothing fits): the list is asked often
+
+    async def nothing_fits(row: dict[str, Any]) -> bool:
+        at, known = floors.get(row["id"], (0.0, False))
+        if time.time() - at > 15:
+            known = await cheapest_in_dollars(row) is not None
+            floors[row["id"]] = (time.time(), known)
+        return known
+
     @user.get("/tasks")
-    async def tasks(searching: str = ""):
-        """The signed tasks with one status each. ``searching``: the ones whose agent is running right now."""
+    async def tasks(searching: str = "", finished: str = ""):
+        """The signed tasks with one status each. ``searching``: the ones whose agent is running right now.
+        ``finished``: the ones whose agent has run and stopped."""
         busy = set(searching.split(",")) - {""}
+        done = set(finished.split(",")) - busy - {""}
         rows = s.db.all("SELECT * FROM mandates WHERE status != 'draft' ORDER BY created_at DESC LIMIT 50")
         listed = []
         for row in rows:
             bought = s.db.all("SELECT * FROM proposals WHERE mandate_id = ?", (row["id"],))
             listed.append({"id": row["id"], "created_at": row["created_at"], "text": row["user_text"],
-                           "display": task_list.display(row, bought, row["id"] in busy)})
+                           "display": task_list.display(
+                               row, bought, row["id"] in busy,
+                               row["id"] in done and row["status"] == "active" and await nothing_fits(row))})
         return task_list.grouped(listed)
 
     @user.get("/mandates/{mandate_id}")
@@ -644,6 +680,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
     async def bank_frame():
         policy = engine.policy()
         return {**policy.bounds.model_dump(), "installments_allowed": policy.rails.installments.enabled,
+                "solana_mode": s.solana.mode,
                 "rails": [{"id": k, "label": label, "enabled": getattr(policy.rails, k).enabled}
                           for k, label in policy_store.RAIL_LABELS.items()]}
 
@@ -695,9 +732,9 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             units = int((await s.signer.balance())["usdc_units"])
             rate = (await engine.merchants.rate("USD"))[0]
         except (RailError, RailUnknown, SignerRefused, MerchantError, KeyError, ValueError):
-            return [*found, {"id": WALLET_ID, "kind": "wallet", "label": WALLET_LABEL, "mask": "USDC", "state": "inactive",
+            return [*found, {"id": WALLET_ID, "kind": "wallet", "label": wallet_label(s.solana.mode), "mask": "USDC", "state": "inactive",
                              "balance": 0, "held": 0, "usdc": None}]
-        return [*found, {"id": WALLET_ID, "kind": "wallet", "label": WALLET_LABEL, "mask": "USDC", "state": "active",
+        return [*found, {"id": WALLET_ID, "kind": "wallet", "label": wallet_label(s.solana.mode), "mask": "USDC", "state": "active",
                          "balance": round(usdc(units) * rate, 2), "held": 0, "usdc": usdc(units)}]
 
     @user.get("/cards")
@@ -771,10 +808,6 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             " ORDER BY created_at DESC LIMIT 60")
         # a one-cent API call is not something the person ordered: it is shown in the wallet
         return [proposal_view(r) for r in rows if not r["signals"].get("micro")]
-
-    @operator.get("/receipts")
-    async def receipts():
-        return {"entries": s.receipts.entries(limit=200), "check": s.receipts.verify()}
 
     @operator.get("/dashboard")
     async def dashboard():
@@ -955,10 +988,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
 
     @user.get("/user/receipts")
     async def own_receipts():
-        own = [r["id"] for r in s.db.all("SELECT id FROM mandates WHERE user_id = ?", (DEMO_USER,))]
-        own += [r["id"] for r in s.db.all("SELECT id FROM proposals WHERE user_id = ?", (DEMO_USER,))]
-        entries = s.receipts.entries([*own, DEMO_USER]) if own else s.receipts.entries([DEMO_USER])
-        return {"entries": entries[-200:], "check": s.receipts.verify()}
+        return {"entries": books.entries(DEMO_USER), "check": s.receipts.verify()}
 
 
     # -- merchants: the bank sees and overrides, a shop only looks --------------------
@@ -989,7 +1019,8 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
     def shown_reputation(shop_id: str) -> dict[str, Any]:
         """The same score; "new" is only said of a shop nobody has bought from."""
         out = reputation.compute(shop_id, engine.policy())
-        known = s.db.one("SELECT 1 FROM history WHERE merchant_id = ? LIMIT 1", (shop_id,))
+        known = s.db.one("SELECT 1 FROM history WHERE merchant_id = ? AND (seeded = 0 OR user_id = ?) LIMIT 1",
+                         (shop_id, DEMO_USER))
         return {**out, "new": out["new"] and not known}
 
     @merchant.get("/{shop_id}/reputation")
@@ -1041,6 +1072,29 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
         }
 
     chain = ChainViews(s)
+    books = audit_view.Audit(s, chain, CUSTOMERS)
+    # the audit answers "this is not yours" (403) to a signed-in customer, not "sign in"
+    auditing = APIRouter(prefix="/api/operator", dependencies=[Depends(auth.require("operator", refusal=403))])
+
+    def known_customer(user_id: str) -> str:
+        if user_id not in CUSTOMERS:
+            raise HTTPException(404, "unknown customer")
+        return user_id
+
+    @auditing.get("/customers")
+    async def customers():
+        return books.table()
+
+    @auditing.get("/customers/{user_id}/transactions")
+    async def customer_transactions(user_id: str, rail: str | None = None):
+        if rail and rail not in audit_view.FILTERS:
+            raise HTTPException(422, "unknown payment rail")
+        return books.transactions(known_customer(user_id), rail)
+
+    @auditing.get("/receipts")
+    async def receipts(user_id: str | None = None):
+        entries = books.entries(known_customer(user_id)) if user_id else s.receipts.entries(limit=200)
+        return {"entries": entries, "check": s.receipts.verify()}
 
     @user.get("/wallet")
     async def wallet():
@@ -1064,6 +1118,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
 
     app.include_router(user)
     app.include_router(operator)
+    app.include_router(auditing)
     app.include_router(merchant)
 
     # -- MOCK bank app ------------------------------------------------------------
@@ -1111,7 +1166,7 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             rail_is_on(WALLET)
             if not s.solana.enabled:
                 raise HTTPException(409, "Solana გადახდა გამორთულია")
-            return {**WALLET, "id": as_id}
+            return {**WALLET, "id": as_id, "description": wallet_label(s.solana.mode)}
         available = {i["id"]: i for i in await sim("GET", "/_sim/instruments")}
         source = available.get(source_id)
         if source is None:
@@ -1145,6 +1200,13 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             raise HTTPException(409, "this mandate is not waiting for a signature")
         if body.content_hash != content_hash(row):
             raise HTTPException(409, "the limits changed since they were shown; review them again")
+        if set(body.instruments) == {WALLET_ID}:  # the wallet pays only USDC shops: the task is limited to them
+            c = row["constraints"]
+            shops = [m for m in c["allowed_merchants"] if usdc_only(m) and set(SHOPS[m].categories) & set(c["categories"])]
+            if shops and shops != c["allowed_merchants"]:  # with no USDC shop at all nothing is offered to the agent
+                row = {**row, "constraints": {**c, "allowed_merchants": shops}}
+                s.db.update("mandates", mandate_id, constraints=row["constraints"])
+                s.receipts.append("MANDATE_EDITED", mandate_id, {"allowed_merchants": shops, "why": "paid from the Solana wallet"})
         saved = [
             await save_instrument(instrument_id, f"pi_{number}", row["constraints"], f"{mandate_id}-{number}")
             for number, instrument_id in enumerate(dict.fromkeys(body.instruments), start=1)

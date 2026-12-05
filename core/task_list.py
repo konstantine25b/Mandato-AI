@@ -40,8 +40,10 @@ def _usdc(p: dict[str, Any]) -> float | None:
     return fx["amount_minor"] / 100 if fx and usdc_only(p["merchant_id"]) else None
 
 
-def display(mandate: dict[str, Any], proposals: list[dict[str, Any]], searching: bool = False) -> dict[str, Any]:
-    """``proposals`` of this task. One-cent price checks are not "the purchase" and never name a task."""
+def display(mandate: dict[str, Any], proposals: list[dict[str, Any]], searching: bool = False,
+            too_low: bool = False) -> dict[str, Any]:
+    """``proposals`` of this task. One-cent price checks are not "the purchase" and never name a task.
+    ``too_low``: the agent finished and nothing fits the budget, so the person has to decide."""
     rows = sorted((p for p in proposals if not p["signals"].get("micro")), key=lambda p: p["created_at"], reverse=True)
     waiting = next((p for p in proposals if p["status"] == "AWAITING_APPROVAL"), None)
     paid = [p for p in rows if p["status"] == "CAPTURED"]
@@ -52,7 +54,8 @@ def display(mandate: dict[str, Any], proposals: list[dict[str, Any]], searching:
                 and "installment" not in newest["signals"] else None)
 
     status, pill, about, amount = "ended", "დასრულდა", None, None
-    if waiting or declined or mandate["status"] == "pending_signature":
+    nothing_fits = too_low and not searching and not paid and mandate["status"] == "active"
+    if waiting or declined or nothing_fits or mandate["status"] == "pending_signature":
         status, pill, about = "needs_answer", "გკითხავთ", waiting or declined
     elif searching and not paid:
         status, pill = "searching", "ეძებს"
@@ -70,9 +73,7 @@ def display(mandate: dict[str, Any], proposals: list[dict[str, Any]], searching:
         status, pill, about = "blocked", "დაბლოკა", blocked
 
     detail, price = "", ""
-    if status == "searching":
-        detail = "ეძებს…"
-    elif about:
+    if about and status != "searching":
         detail, price = _line(about), _gel(about["total_minor"])
     return {"status": status, "pill": pill, "title": short_title(mandate["user_text"]), "product": detail, "price": price}
 

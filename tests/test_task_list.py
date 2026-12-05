@@ -84,3 +84,12 @@ async def test_the_list_over_http_keeps_drafts_out(tmp_path):
     finally:
         await world.close()
     assert time.time()
+
+
+def test_when_nothing_fits_the_budget_the_task_waits_for_the_person():
+    price_check = proposal("CAPTURED", 3, "priceradar", micro=True)
+    out = display(mandate(), [price_check], False, too_low=True)
+    assert (out["status"], out["pill"]) == ("needs_answer", "გკითხავთ")
+    assert display(mandate(), [], True, too_low=True)["status"] == "searching"  # still at it
+    assert display(mandate("revoked"), [], False, too_low=True)["status"] == "ended"
+    assert display(mandate(), [proposal("CAPTURED")], False, too_low=True)["status"] == "bought"

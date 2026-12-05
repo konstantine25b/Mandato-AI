@@ -14,7 +14,7 @@ from common.shop_directory import SHOPS, usdc_only
 from payments.adapter import RailError, RailUnknown
 from payments.solana_rail import SignerRefused, usdc
 
-from .solana import DEVNET_CAIP2, DEVNET_GENESIS
+from .solana import DEVNET_CAIP2, DEVNET_GENESIS, simulated
 
 UNREACHABLE = (RailError, RailUnknown, SignerRefused, KeyError, ValueError, TypeError)
 STAGES = {"processed": "sent", "confirmed": "confirmed", "finalized": "final"}
@@ -50,9 +50,13 @@ class ChainViews:
             return known
         try:
             found = await self.s.signer.status(signature)
+            if simulated(signature) and (self.s.solana.mode == "devnet" or not found.get("found")):
+                return {"stage": "none", "receipt": "none"}  # a simulation forgotten by a restart claims nothing
             stage = ("failed" if found.get("failed") else
                      STAGES.get(str(found.get("status")), "sent") if found.get("found") else "sent")
         except UNREACHABLE:
+            if simulated(signature):
+                return {"stage": "none", "receipt": "none"}
             stage = "unknown"
         out = {"stage": stage, "receipt": await self._receipt(p, signature, memo)}
         self._chain[p["id"]] = (time.time(), out)
@@ -82,18 +86,8 @@ class ChainViews:
             rate = None
         activity: list[dict[str, Any]] = []
         for p in self.s.db.all("SELECT * FROM proposals WHERE user_id = ? ORDER BY created_at DESC LIMIT 100", (user_id,)):
-            seen = solana.view(p)
-            if not seen or not seen["signature"]:
-                continue
-            row = {"proposal_id": p["id"], "mandate_id": p["mandate_id"], "micro": seen["micro"], "shop": p["merchant_id"], "shop_name": SHOPS[p["merchant_id"]].name,
-                   "usdc": seen["usdc"], "gel": to_gel(p["total_minor"]), "at": p["created_at"]}
-            activity.append({**row, "kind": "paid", "signature": seen["signature"], "explorer": seen["explorer"],
-                             "memo": seen["memo"], "memo_explorer": seen["memo_explorer"]})
-            for r in seen["refunds"]:
-                activity.append({**row, "kind": "refund", "usdc": r["usdc"],
-                                 "gel": to_gel(round(p["total_minor"] * r["usdc"] / seen["usdc"])), "at": p["updated_at"],
-                                 "signature": r["signature"], "explorer": r["explorer"]})
-        activity = self._grouped(activity)
+            activity += self.activity(p)
+        activity = self.grouped(activity)
         activity.sort(key=lambda a: a["at"], reverse=True)
         live = solana.mode == "devnet"
         return {"mode": solana.mode, "address": held["address"] if live and held else None,
@@ -101,7 +95,24 @@ class ChainViews:
                 "micro": self.s.engine.policy().rails.solana_usdc.model_dump(
                     include={"max_payment_usd", "per_task_usd", "per_day_usd"}), "activity": activity[:30]}
 
-    def _grouped(self, activity: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def activity(self, p: dict[str, Any]) -> list[dict[str, Any]]:
+        """What one payment did on the chain: the payment itself, then each refund. Empty if nothing was sent.
+        The customer's wallet and the bank's audit both read it from here."""
+        seen = self.s.solana.view(p)
+        if not seen or not seen["signature"]:
+            return []
+        row = {"proposal_id": p["id"], "mandate_id": p["mandate_id"], "micro": seen["micro"], "shop": p["merchant_id"],
+               "shop_name": SHOPS[p["merchant_id"]].name, "usdc": seen["usdc"], "gel": to_gel(p["total_minor"]),
+               "at": p["created_at"]}
+        out = [{**row, "kind": "paid", "signature": seen["signature"], "explorer": seen["explorer"],
+                "memo": seen["memo"], "memo_explorer": seen["memo_explorer"]}]
+        for r in seen["refunds"]:
+            out.append({**row, "kind": "refund", "usdc": r["usdc"],
+                        "gel": to_gel(round(p["total_minor"] * r["usdc"] / seen["usdc"])), "at": r.get("at") or p["updated_at"],
+                        "signature": r["signature"], "explorer": r["explorer"]})
+        return out
+
+    def grouped(self, activity: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """The agent's price checks of one task become one row; each transaction stays reachable inside it."""
         out: list[dict[str, Any]] = []
         groups: dict[str, dict[str, Any]] = {}
@@ -119,7 +130,7 @@ class ChainViews:
             group["usdc"] = round(group["usdc"] + a["usdc"], 6)
             group["gel"] = round(group["gel"] + a["gel"], 2)
             group["at"] = max(group["at"], a["at"])
-            group["items"].append({k: a[k] for k in ("signature", "explorer", "memo_explorer", "at")})
+            group["items"].append({k: a[k] for k in ("signature", "explorer", "memo_explorer", "at", "proposal_id")})
         return out
 
     async def status(self) -> dict[str, Any]:

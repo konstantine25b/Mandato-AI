@@ -20,9 +20,10 @@ from payments.tbc_openbanking import OpenBankingRail
 from payments.tbc_rates import TbcRates
 from payments.tpay_rail import TpayRail
 
+from .audit import seed_customers
 from .auditor import Auditor, build_auditor
 from .classifier import ModelTextClassifier, TextClassifier
-from .compiler import Compiler, build_compiler
+from .compiler import Compiler, DollarCompiler, build_compiler
 from .db import Database
 from .engine import Engine
 from .evaluate import Evaluator
@@ -42,6 +43,16 @@ SEED_HISTORY = (
     ("techshop", "headphones", "electronics", 11_900, 30),
     ("techshop", "speaker", "electronics", 10_900, 12),
 )
+# Who the bank can audit. Only the first has an agent here; the other two are invented card-only
+# customers whose past purchases are seeded history, clearly marked as such.
+CUSTOMERS = {
+    DEMO_USER: {"name": "დემო მომხმარებელი", "seeded": False},
+    "demo-card-1": {"name": "ნინო", "seeded": True, "paused": False, "history": (
+        ("techshop", "headphones", "electronics", 13_900, 2), ("bookhouse", "book", "books", 3_200, 9),
+        ("techshop", "cable", "accessories", 1_900, 26), ("homeplus", "kettle", "home", 11_500, 48))},
+    "demo-card-2": {"name": "ლევან", "seeded": True, "paused": True, "history": (
+        ("sportline", "ball", "sports", 8_600, 4), ("techshop", "speaker", "electronics", 10_900, 33))},
+}
 
 
 @dataclass
@@ -69,6 +80,7 @@ class Services:
         """A returning customer has a purchase history and an address on file; a new one has neither."""
         if self.db.setting("solana_since") is None:  # reconciliation counts from the start of this journal
             self.db.set_setting("solana_since", time.time())
+        seed_customers(self.db, CUSTOMERS)
         if with_history and self.db.setting("profile") is None:
             self.db.set_setting("profile", {"delivery_address": DEMO_ADDRESS})
         if with_history and not self.db.one("SELECT id FROM history WHERE user_id = ?", (DEMO_USER,)):
@@ -129,6 +141,6 @@ def build_services(
     return Services(
         settings=settings, secrets=keys, db=db, receipts=receipts, mandates=mandates, merchants=merchants,
         engine=engine, post=PostPurchase(engine), solana=solana, signer=signer,
-        compiler=compiler or build_compiler(json_model(settings, settings.compiler_model)),
+        compiler=DollarCompiler(compiler or build_compiler(json_model(settings, settings.compiler_model)), merchants.rate),
         tpay=tpay, banking=banking, installments=installments, rates=rates, mandato_key=mandato_key, bank_client=bank_client, shop_clients=shop_clients,
     )

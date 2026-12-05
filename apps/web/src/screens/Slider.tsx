@@ -20,7 +20,7 @@ function Knob({ data, refresh }: { data: DashboardData; refresh: () => void }) {
       <input type="range" min={low} max={high} step={0.01} value={offset} aria-label="threshold offset"
              onChange={(e) => setOffset(Number(e.target.value))} onPointerUp={save} onKeyUp={save} />
       <p className="hint">საშუალო რისკზე ავტომატურად ≥ {(0.8 + offset).toFixed(2)}
-        {replay && ` · წარსულზე: გადაიხადა ${replay.AUTO}, გკითხა ${replay.ASK}, დაბლოკა ${replay.BLOCK}`}</p>
+        {replay && ` · წარსულზე: გადაიხადა ${replay.AUTO}, ჰკითხა ${replay.ASK}, დაბლოკა ${replay.BLOCK}`}</p>
       <ErrorLine text={error} />
     </div>
   );

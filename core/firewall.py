@@ -123,7 +123,8 @@ def has_injection(findings: list[dict]) -> bool:
     return any(f["severity"] == "injection" for f in findings)
 
 
-_SAFE_LABEL = re.compile(r"[^A-Za-z0-9 ._+\-/()&']")
+# Georgian letters are as ordinary a product name here as Latin ones; stripping them left "()" and "[unnamed]"
+_SAFE_LABEL = re.compile(r"[^A-Za-z0-9\u10D0-\u10FF\u1C90-\u1CBF ._+\-/()&']")
 
 
 def safe_label(value: str, limit: int = 40) -> str:

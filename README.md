@@ -308,7 +308,7 @@ python scripts/demo_reset.py       # clean history, agent not paused (--new-cust
 | How it works (start here) | http://127.0.0.1:8000/#/ | none |
 | Customer: my agent (agent connection and log are collapsed on it), orders, my limits | http://127.0.0.1:8000/#/customer/agent | code `1111` |
 | Customer: bank app | http://127.0.0.1:8000/#/customer/bank-app | code `1111`, then PIN `1234` |
-| Bank risk team: overview, policy, merchants, audit | http://127.0.0.1:8000/#/bank/overview | code `2222` |
+| Mandato console, signed in to by a bank operator: overview, policy, merchants, audit | http://127.0.0.1:8000/#/mandato/overview | code `2222` |
 | Merchant: one page (Merchant score; details hold the connection info) | http://127.0.0.1:8000/#/merchant | code `3333` |
 | Scenarios and attack simulation (not in the menu) | http://127.0.0.1:8000/#/lab | code `1111` |
 

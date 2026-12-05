@@ -8,7 +8,7 @@ import { BrandMark } from "../brands";
 
 const me = api("operator");
 const STAKES: Record<string, string> = { low: "მცირე რისკი", medium: "საშუალო რისკი", high: "მაღალი რისკი" };
-const ACTIONS: Record<Rule["action"], string> = { block: "დაბლოკე", ask: "მკითხე", score: "ქულა შეცვალე" };
+const ACTIONS: Record<Rule["action"], string> = { block: "დაბლოკე", ask: "ჰკითხე მომხმარებელს", score: "ქულა შეცვალე" };
 const OPERATOR_KA: Record<string, string> = { "==": "არის", "!=": "არ არის", ">": "მეტია", ">=": "მეტი ან ტოლი", "<": "ნაკლებია", "<=": "ნაკლები ან ტოლი", contains: "შეიცავს" };
 const CHOICE_KA: Record<string, string> = {
   ...SHOPS, ...CATEGORY_KA, ...TYPE_KA, trusted: "სანდო", standard: "სტანდარტული", low: "დაბალი",
@@ -42,9 +42,9 @@ const TEMPLATES: Omit<Rule, "id" | "match">[] = [
 ];
 
 const PRESETS: { icon: LucideIcon; name: string; help: string; thresholds: Record<string, [number, number]>; cold: number }[] = [
-  { icon: ShieldAlert, name: "ფრთხილი", help: "ხშირად გკითხავთ, ნაკლებს ყიდულობს თავად", cold: 5, thresholds: { low: [0.8, 0.45], medium: [0.88, 0.55], high: [0.96, 0.65] } },
+  { icon: ShieldAlert, name: "ფრთხილი", help: "ხშირად ჰკითხავს, ნაკლებს ყიდულობს თავად", cold: 5, thresholds: { low: [0.8, 0.45], medium: [0.88, 0.55], high: [0.96, 0.65] } },
   { icon: Scale, name: "დაბალანსებული", help: "საწყისი პარამეტრები", cold: 3, thresholds: { low: [0.7, 0.4], medium: [0.8, 0.5], high: [0.92, 0.6] } },
-  { icon: Rocket, name: "თავისუფალი", help: "ნაკლებად გაწუხებთ", cold: 1, thresholds: { low: [0.65, 0.35], medium: [0.75, 0.45], high: [0.88, 0.55] } },
+  { icon: Rocket, name: "თავისუფალი", help: "ნაკლებად აწუხებს მომხმარებელს", cold: 1, thresholds: { low: [0.65, 0.35], medium: [0.75, 0.45], high: [0.88, 0.55] } },
 ];
 
 interface Trial { merchant_tier: string; customer_tier: string | null; decision: "AUTO" | "ASK" | "BLOCK"; score: number; base: number; stakes: string; thresholds: { auto: number; ask: number }; reasons: Reason[] }
@@ -219,34 +219,49 @@ function Sub({ title, summary, changed, children }: { title: string; summary: st
 }
 
 type Fields = [string, string, number][];
-const MERCHANT_FIELDS: Fields = [
-  ["trusted_from", "„სანდო“ ამ ქულიდან", 100], ["standard_from", "„სტანდარტული“ ამ ქულიდან", 99],
-  ["start_trusted", "საწყისი: რეესტრში სანდო", 100], ["start_standard", "საწყისი: რეესტრში სტანდარტული", 100], ["start_low", "საწყისი: რეესტრში დაბალი", 100],
-  ["bad_delivery", "ცუდად მოსული შეკვეთა: −", 100], ["bad_delivery_max", "ჯამში მაქს. −", 100], ["reliable_bonus", "გამართული მიწოდებები: +", 100],
-  ["refund", "დაბრუნება: −", 100], ["refund_max", "ჯამში მაქს. −", 100], ["failed_order", "შეკვეთა ვერ მიიღო: −", 100], ["failed_order_max", "ჯამში მაქს. −", 100],
-  ["injection", "ინსტრუქცია აღწერაში: −", 100], ["injection_max", "ჯამში მაქს. −", 100], ["pressure", "ხელოვნური აჩქარება: −", 100], ["pressure_max", "ჯამში მაქს. −", 100],
-  ["price_anomaly", "უჩვეულო ფასი: −", 100], ["price_anomaly_max", "ჯამში მაქს. −", 100],
+/** One signal: what it is, the setting with its points, and the setting with its cap, if it has one. */
+type Penalty = [string, string, string, string?];
+const MERCHANT_CUTS: Fields = [["trusted_from", "სანდო ≥", 100], ["standard_from", "სტანდარტული ≥", 99]];
+const CUSTOMER_CUTS: Fields = [["start", "საწყისი ქულა", 100], ...MERCHANT_CUTS];
+const MERCHANT_PENALTIES: Penalty[] = [
+  ["საწყისი: რეესტრში სანდო", "", "start_trusted"], ["საწყისი: რეესტრში სტანდარტული", "", "start_standard"], ["საწყისი: რეესტრში დაბალი", "", "start_low"],
+  ["ცუდად მოსული შეკვეთა", "−", "bad_delivery", "bad_delivery_max"], ["გამართული მიწოდებები", "+", "reliable_bonus"], ["დაბრუნება", "−", "refund", "refund_max"],
+  ["შეკვეთა ვერ მიიღო", "−", "failed_order", "failed_order_max"], ["ინსტრუქცია აღწერაში", "−", "injection", "injection_max"],
+  ["ხელოვნური აჩქარება", "−", "pressure", "pressure_max"], ["უჩვეულო ფასი", "−", "price_anomaly", "price_anomaly_max"],
 ];
-const CUSTOMER_FIELDS: Fields = [
-  ["start", "საწყისი ქულა", 100], ["window_days", "რამდენი დღე ითვლება", 365], ["trusted_from", "„სანდო“ ამ ქულიდან", 100], ["standard_from", "„სტანდარტული“ ამ ქულიდან", 99],
-  ["good_purchase", "გამართულად მოსული შესყიდვა: +", 100], ["good_purchase_max", "ჯამში მაქს. +", 100], ["refund", "დაბრუნება: −", 100], ["refund_max", "ჯამში მაქს. −", 100],
-  ["declined", "ბანკის უარი ან არასწორი PIN: −", 100], ["declined_max", "ჯამში მაქს. −", 100], ["rejected", "შემოთავაზება უარყო: −", 100], ["rejected_max", "ჯამში მაქს. −", 100],
-  ["manipulation", "აგენტზე დაბლოკილი მანიპულაცია: −", 100], ["manipulation_days", "რამდენი დღე ახსოვს", 90],
+const CUSTOMER_PENALTIES: Penalty[] = [
+  ["გამართულად მოსული შესყიდვა", "+", "good_purchase", "good_purchase_max"], ["დაბრუნება", "−", "refund", "refund_max"],
+  ["ბანკის უარი ან არასწორი PIN", "−", "declined", "declined_max"], ["შემოთავაზება უარყო", "−", "rejected", "rejected_max"],
+  ["აგენტზე დაბლოკილი მანიპულაცია", "−", "manipulation"], ["რამდენი დღე ითვლება", "", "window_days"], ["მანიპულაცია რამდენ დღეს ახსოვს", "", "manipulation_days"],
 ];
+const DAYS: Record<string, number> = { window_days: 365, manipulation_days: 90 };
 
-function ScoreCard({ title, fields, value, initial, summary, help, onChange }: {
-  title: string; fields: Fields; value: Record<string, number>; initial: Record<string, number>; summary: string; help: string; onChange: (v: Record<string, number>) => void;
+function ScoreCard({ title, cuts, penalties, value, initial, summary, help, onChange }: {
+  title: string; cuts: Fields; penalties: Penalty[]; value: Record<string, number>; initial: Record<string, number>; summary: string; help: string;
+  onChange: (v: Record<string, number>) => void;
 }) {
+  const prefix = title === "Merchant score" ? "merchant_score" : "customer_score";
+  const field = (key: string, max: number) => (
+    <Num label={`${prefix}.${key}`} step={1} min={0} max={max} value={value[key]} onChange={(v) => onChange({ ...value, [key]: Math.round(v) })} />
+  );
+  const edited = (keys: string[]) => keys.some((k) => value[k] !== initial[k]);
+  const inner = penalties.flatMap((p) => [p[2], p[3]]).filter(Boolean) as string[];
   return (
     <Sub title={title} summary={summary} changed={JSON.stringify(value) !== JSON.stringify(initial)}>
       <p className="hint">{help}</p>
       <div className="score-fields">
-        {fields.map(([key, label, max]) => (
-          <label key={key}><span>{label}{value[key] !== initial[key] && <em title={`საწყისი: ${initial[key]}`}> •</em>}</span>
-            <Num label={`${title === "Merchant score" ? "merchant_score" : "customer_score"}.${key}`} step={1} min={0} max={max} value={value[key]}
-                 onChange={(v) => onChange({ ...value, [key]: Math.round(v) })} /></label>
-        ))}
+        {cuts.map(([key, label, max]) => <label key={key}><span>{label}{edited([key]) && <em title={`საწყისი: ${initial[key]}`}> •</em>}</span>{field(key, max)}</label>)}
       </div>
+      <details className="penalties">
+        <summary>ჯარიმები და ბონუსები{edited(inner) && <em> • შეცვლილი</em>}</summary>
+        <table>
+          <thead><tr><th>რა</th><th>ქულა</th><th>მაქს.</th></tr></thead>
+          <tbody>{penalties.map(([label, sign, key, cap]) => (
+            <tr key={key}><td>{label}</td><td><span className="sign">{sign}</span>{field(key, DAYS[key] ?? 100)}</td>
+              <td>{cap ? <><span className="sign">{sign}</span>{field(cap, 100)}</> : "—"}</td></tr>
+          ))}</tbody>
+        </table>
+      </details>
     </Sub>
   );
 }
@@ -267,7 +282,7 @@ function RailsCard({ rails, initial, labels, onChange }: {
               <input type="checkbox" role="switch" aria-label={`rail ${id}`} checked={rails[id].enabled} onChange={(e) => set(id, { enabled: e.target.checked })} />
               <span className="rail-name"><BrandMark brand={dollars ? "solana" : "tbc"} size={16} /> <b>{label}</b>
                 {id === "tpay" && <small>საბარათე გადახდების არხი: გამორთვა ბარათსაც აჩერებს</small>}</span>
-              {id === "installments" ? <small className="rail-max">განვადება ყოველთვის გკითხავთ</small> : (
+              {id === "installments" ? <small className="rail-max">განვადებაზე ყოველთვის ჰკითხავს</small> : (
                 <label className="rail-max">ავტომატურად მაქს. {dollars ? "$" : "₾"}
                   <input type="number" className="mini" aria-label={`rail ${id} max_auto`} min={0} placeholder="არ არის" value={rails[id].max_auto ?? ""}
                          onChange={(e) => set(id, { max_auto: e.target.value === "" ? null : Math.max(0, Number(e.target.value)) })} /></label>
@@ -278,7 +293,7 @@ function RailsCard({ rails, initial, labels, onChange }: {
       </ul>
       <p className="hint">ცარიელი ველი: რელსს საკუთარი ზღვარი არ აქვს, მოქმედებს ბანკის საერთო. გამორთული რელსით გადახდა უარყოფილია.</p>
       <h3>Machine payments (x402)</h3>
-      <p className="hint">აგენტი თავად იხდის API-ს. მხოლოდ სანდო API სერვისზე; ზღვრის გადაჭარბებისას გკითხავთ.</p>
+      <p className="hint">აგენტი თავად იხდის API-ს. მხოლოდ სანდო API სერვისზე; ზღვრის გადაჭარბებისას მომხმარებელს ჰკითხავს.</p>
       <div className="bounds">
         {([["max_payment_usd", "ერთი გადახდა მაქს. $", 1], ["per_task_usd", "ერთ დავალებაზე $", 100], ["per_day_usd", "დღეში $", 1000]] as const).map(([key, name, max]) => (
           <label key={key}>{name}<Num label={`micro.${key}`} value={micro[key] ?? 0} min={0} max={max} onChange={(v) => set("solana_usdc", { [key]: v })} /></label>
@@ -321,7 +336,7 @@ export default function PolicyEditor() {
 
   return (
     <>
-      <p className="lead">ვრცელდება ყველა მომხმარებელზე. მომხმარებელს შეუძლია მხოლოდ გაამკაცროს.</p>
+      <p className="lead">ბანკი აწესებს წესებს, Mandato AI მათ ყოველ გადახდაზე იყენებს. ვრცელდება ყველა მომხმარებელზე. მომხმარებელს შეუძლია მხოლოდ გაამკაცროს.</p>
       <Card title="ზღვრები მომხმარებლებისთვის">
         <div className="bounds">
           {([["max_per_purchase", "ერთი შესყიდვის მაქსიმუმი ₾"], ["max_monthly", "თვის მაქსიმუმი ₾"], ["max_auto_amount", "ამ თანხამდე შეიძლება ავტომატური გადახდა ₾"]] as const).map(([key, name]) => (
@@ -349,8 +364,8 @@ export default function PolicyEditor() {
       <TryIt draft={draft} />
 
       <More title="Advanced" className="advanced">
-      <p className="summary-text">ყოველ შესყიდვას Mandato AI აძლევს Trust score-ს 0-დან 1-მდე: ეს არის ალბათობა, რომ სწორედ ეს გინდოდათ.
-        მაღალზე იხდის თავად, საშუალოზე თანხას აკავებს და გეკითხებათ, დაბალზე ბლოკავს. უსაფრთხოების წესები ყოველთვის რჩება.</p>
+      <p className="summary-text">ყოველ შესყიდვას Mandato AI აძლევს Trust score-ს 0-დან 1-მდე: ეს არის ალბათობა, რომ მომხმარებელს სწორედ ეს უნდოდა.
+        მაღალზე იხდის თავად, საშუალოზე თანხას აკავებს და მომხმარებელს ეკითხება, დაბალზე ბლოკავს. უსაფრთხოების წესები ყოველთვის რჩება.</p>
 
       <Sub title="როგორ ითვლება ქულა" summary={`საწყისი ${draft.base.toFixed(2)} + ${Object.keys(view.labels).length} ნიშანი`}
            changed={draft.base !== view.defaults.base}>
@@ -362,12 +377,12 @@ export default function PolicyEditor() {
         <label className="inline">საწყისი ქულა <Num label="base" value={draft.base} min={0} max={1} onChange={(base) => set({ base })} /></label>
       </Sub>
 
-      <ScoreCard title="Merchant score" fields={MERCHANT_FIELDS} value={draft.merchant_score} initial={view.defaults.merchant_score}
+      <ScoreCard title="Merchant score" cuts={MERCHANT_CUTS} penalties={MERCHANT_PENALTIES} value={draft.merchant_score} initial={view.defaults.merchant_score}
                  summary={`სანდო ≥ ${draft.merchant_score.trusted_from} · სტანდარტული ≥ ${draft.merchant_score.standard_from} · საწყისი ${draft.merchant_score.start_trusted} / ${draft.merchant_score.start_standard} / ${draft.merchant_score.start_low}`}
                  help="მაღაზიის ქულა 0–100: საწყისი რეესტრიდან, ჯარიმები ბოლო 90 დღის ფაქტებიდან."
                  onChange={(merchant_score) => set({ merchant_score })} />
 
-      <ScoreCard title="Customer score" fields={CUSTOMER_FIELDS} value={draft.customer_score} initial={view.defaults.customer_score}
+      <ScoreCard title="Customer score" cuts={CUSTOMER_CUTS} penalties={CUSTOMER_PENALTIES} value={draft.customer_score} initial={view.defaults.customer_score}
                  summary={`საწყისი ${draft.customer_score.start} · სანდო ≥ ${draft.customer_score.trusted_from} · სტანდარტული ≥ ${draft.customer_score.standard_from} · ${draft.customer_score.window_days} დღე`}
                  help={`მომხმარებლის ქულა 0–100. ${draft.cold_start_purchases} შესყიდვამდე tier არის „ახალი“. რამდენს ცვლის Trust score-ს, წონებშია.`}
                  onChange={(customer_score) => set({ customer_score })} />

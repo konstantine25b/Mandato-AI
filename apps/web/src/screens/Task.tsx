@@ -1,5 +1,5 @@
 import { Play, RotateCw, TriangleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAction, usePoll } from "../api";
 import type { AgentRun, Found, Mandate, Proposal, TaskRow } from "../types";
 import { ErrorLine, More, SHOPS, VerdictHead, foreign, gel, arrives, USDC_SHOPS, productName, tierName } from "../ui";
@@ -14,8 +14,11 @@ const SHOWN = 3;
 const BEST = 2;
 interface Checked { flagged: string[]; trust: Record<string, string>; blocked: string[] }
 
-/** What else the agent saw: the two best alternatives as rows, the whole grid behind "დეტალები". */
-function Options({ run, mandate, refresh, shown }: { run: AgentRun; mandate: Mandate; refresh: () => void; shown: string }) {
+/** What else the agent saw: the two best alternatives as rows. The page's one "დეტალები" is inside this card,
+ *  holding the whole grid and ``rest``; with nothing to list, ``alone`` is shown instead. */
+function Options({ run, mandate, refresh, shown, rest, alone, live }: {
+  run: AgentRun; mandate: Mandate; refresh: () => void; shown: string; rest: ReactNode; alone: ReactNode; live?: boolean;
+}) {
   const [all, setAll] = useState(false);
   const [over, setOver] = useState(false);
   const [checked, setChecked] = useState<Checked>({ flagged: [], trust: {}, blocked: [] });
@@ -36,7 +39,7 @@ function Options({ run, mandate, refresh, shown }: { run: AgentRun; mandate: Man
     const name = productName(i.brand, i.model);
     products.set(name, [...(products.get(name) ?? []), i]);
   });
-  if (!products.size) return null;
+  if (!products.size) return <>{alone}</>;
   const budget = c.budget_minor / 100;
   const flagged = (i: Found) => checked.flagged.includes(`${i.merchant_id}/${i.sku}`);
   const affordable = (offers: Found[]) => offers.some((o) => o.price_gel + o.delivery_fee_gel <= budget);
@@ -75,7 +78,7 @@ function Options({ run, mandate, refresh, shown }: { run: AgentRun; mandate: Man
         </button>
       ))}
       {!best.length && <p className="empty">ბიუჯეტში სხვა ვარიანტი არ მოიძებნა.</p>}
-      <More>
+      <More className="task-details" open={live || undefined}>
         {beyond > 0 && <label className="check"><input type="checkbox" checked={over} onChange={(e) => setOver(e.target.checked)} /> ბიუჯეტზე ძვირებიც ({beyond})</label>}
         <div className="grid">
           {(all ? list : list.slice(0, SHOWN)).map(([name, offers]) => (
@@ -98,6 +101,7 @@ function Options({ run, mandate, refresh, shown }: { run: AgentRun; mandate: Man
           ))}
         </div>
         {list.length > SHOWN && <button className="quiet" onClick={() => setAll(!all)}>{all ? "ნაკლების ჩვენება" : `ყველას ჩვენება (${list.length})`}</button>}
+        {rest}
       </More>
       <ErrorLine text={error} />
     </section>
@@ -142,7 +146,22 @@ export default function Task({ m, refresh, row }: { m: Mandate; refresh: () => P
   const refused = !waiting && !bought.length && active ? proposals.data?.find((p) => p.status === "DECLINED" && !p.installment) : undefined;
   const blocked = !waiting && !running && !refused && !bought.length && newest?.status === "BLOCKED" && newest.items.length ? newest : undefined;
   const onCard = waiting ?? refused ?? blocked ?? bought[0];
+  // a budget in dollars that nothing fits: say so, with the cheapest price and a way to raise it
+  const floor = usePoll<{ usd: number; cheapest_usdc: number } | null>("user", m.summary.usd && active ? `/api/mandates/${m.id}/dollar-floor` : null, 20000).data;
+  const tooLow = !!floor && !!latest && !running && !waiting && !refused && !bought.length;
   const shown = onCard?.items[0] ? productName(onCard.items[0].brand, onCard.items[0].model) : "";
+  const behind = (earlier.length > 0 || latest) && (  // everything behind the result, in one place
+    <>
+      {earlier.length > 0 && (  // what the decision card already shows is not listed twice
+        <div className="history">
+          <h3>Mandato AI-ის სხვა გადაწყვეტილებები ({earlier.length})</h3>
+          <section className="card">{earlier.map((p) => <Purchase key={p.id} p={p} mandate={m} refresh={reload} />)}</section>
+        </div>
+      )}
+      {latest && <div className="agent-log"><h3>აგენტი როგორ მუშაობდა</h3><Trace run={latest} proposals={proposals.data ?? []} /></div>}
+    </>
+  );
+  const fold = behind ? <details className="fold task-details" open={running && !waiting}><summary>დეტალები</summary>{behind}</details> : null;
   return (
     <>
       <section className="task-head">
@@ -179,7 +198,17 @@ export default function Task({ m, refresh, row }: { m: Mandate; refresh: () => P
         </section>
       ))}
 
-      {blocked && (
+      {tooLow && (
+        <section className="card idle" data-testid="dollar-floor">
+          <p><b>{floor!.usd} $-მდე ვერ ვიპოვე. ყველაზე იაფი: {floor!.cheapest_usdc.toFixed(2)} USDC</b></p>
+          <button className="primary big" disabled={!!busy} onClick={() => run("raise", async () => {
+            const out = await me.post<{ mandate: { id: string } | null }>(`/api/mandates/${m.id}/raise-budget`);
+            if (out.mandate) { localStorage.setItem("mandato.open", out.mandate.id); window.dispatchEvent(new Event("mandato-open")); }
+          })}>ბიუჯეტის გაზრდა</button>
+        </section>
+      )}
+
+      {blocked && !tooLow && (
         <section className="card decide" aria-label="blocked">
           <VerdictHead tone="BLOCK" sentence={blocked.headline} layer={blocked.decided_by} />
           <ProductRow p={blocked} />
@@ -188,7 +217,7 @@ export default function Task({ m, refresh, row }: { m: Mandate; refresh: () => P
         </section>
       )}
 
-      {!waiting && !refused && !blocked && !running && !bought.length && active && (
+      {!waiting && !refused && !blocked && !running && !bought.length && active && !tooLow && (
         <section className="card idle">
           {/* after a refund the agent's old "I bought it" would no longer be true */}
           <p>{newest?.status === "REFUNDED" ? "ნივთი დაბრუნდა, თანხა უკან მოვიდა."
@@ -201,20 +230,7 @@ export default function Task({ m, refresh, row }: { m: Mandate; refresh: () => P
       {!active && !bought.length && !blocked && !waiting && <section className="card idle"><p>ეს დავალება დასრულებულია. შექმენით ახალი.</p></section>}
       <ErrorLine text={error || runs.error || proposals.error} />
 
-      {latest && (waiting || (!bought.length && !blocked)) && <Options run={latest} mandate={m} refresh={reload} shown={shown} />}
-
-      {(earlier.length > 0 || latest) && (  // everything behind the result, in one place
-        <details className="fold task-details" open={running && !waiting}>
-          <summary>დეტალები</summary>
-          {earlier.length > 0 && (  // what the decision card already shows is not listed twice
-            <div className="history">
-              <h3>Mandato AI-ის სხვა გადაწყვეტილებები ({earlier.length})</h3>
-              <section className="card">{earlier.map((p) => <Purchase key={p.id} p={p} mandate={m} refresh={reload} />)}</section>
-            </div>
-          )}
-          {latest && <div className="agent-log"><h3>აგენტი როგორ მუშაობდა</h3><Trace run={latest} proposals={proposals.data ?? []} /></div>}
-        </details>
-      )}
+      {latest && !tooLow && (waiting || (!bought.length && !blocked)) ? <Options run={latest} mandate={m} refresh={reload} shown={shown} rest={behind} alone={fold} live={running && !waiting} /> : fold}
 
     </>
   );

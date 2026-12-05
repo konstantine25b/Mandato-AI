@@ -103,6 +103,9 @@ def devnet(out: Path, theme: str = "day") -> None:
             expect(paid.get_by_test_id("receipt-badge")).to_contain_text("ქვითარი ბლოკჩეინზე · დადასტურებული")
             expect(paid.get_by_test_id("receipt-badge")).not_to_contain_text("სიმულაცია")
             expect(paid.get_by_test_id("solana-proof")).to_contain_text("რეესტრთან ემთხვევა")
+            tag = paid.get_by_test_id("solana-tag").first
+            expect(tag).to_contain_text("Devnet")
+            real(tag.locator("a[href*='/tx/']"))  # the tag itself opens the payment
             user.locator("details.task-details > summary").click()
             expect(user.get_by_test_id("trace")).to_contain_text("მაღაზიამ მოითხოვა 2.00 USDC (x402)")
             expect(user.get_by_test_id("trace")).to_contain_text("Mandato AI-მ ხელი მოაწერა")
@@ -114,7 +117,7 @@ def devnet(out: Path, theme: str = "day") -> None:
             assert real(order.get_by_test_id("solana-proof").locator("a[href*='/tx/']")) == payment
             shot(user, "devnet-3-orders")
 
-            operator = open_page("bank/overview", "operator")
+            operator = open_page("mandato/overview", "operator")
             feed = operator.get_by_test_id("feed")
             real(feed.locator("a[href*='explorer.solana.com']"))
             shot(operator, "devnet-4-bank-feed")
@@ -125,6 +128,40 @@ def devnet(out: Path, theme: str = "day") -> None:
             expect(status).to_contain_text("RPC პასუხობს")
             expect(status.get_by_role("cell", name="კი", exact=True)).to_have_count(3)  # RPC, devnet genesis, facilitator
             shot(operator, "devnet-4b-bank-status")
+
+            # the bank's Audit page: open the proof from there and read the chain against the receipt
+            operator.goto(f"{base}/#/mandato/audit")
+            audited = operator.get_by_test_id("audit-row").filter(has_text="ვეფხისტყაოსანი").first
+            expect(audited).to_contain_text("2.00 USDC")
+            explorer = audited.get_by_role("link", name="Solana Explorer")
+            assert real(explorer) == payment, "the bank's link is not the customer's"
+            anchored = real(audited.get_by_role("link", name="memo"))
+            expect(audited.get_by_test_id("receipt-badge")).to_have_text("ქვითარი შემოწმდა · ბლოკჩეინზე")
+            assert audited.locator(".proof > *").count() == 2
+            with operator.expect_popup() as opened:
+                explorer.click()
+            assert opened.value.url == payment, opened.value.url
+            opened.value.close()
+            office = {"authorization": "Bearer " + api.post(
+                "/api/auth/login", json={"role": "operator", "secret": settings.operator_passcode}).json()["token"]}
+            line = next(r for r in api.get("/api/operator/customers/demo-user/transactions?rail=solana_usdc",
+                                           headers=office).json() if r["kind"] == "purchase" and r["solana"])
+            full = api.get(f"/api/operator/proposals/{line['proposal_id']}", headers=office).json()
+            entry = next(e for e in full["receipts"] if e["type"] == "SOLANA_PAID")
+            signature = payment.split("/tx/")[1].split("?")[0]
+            paid_facts = tx_facts(signature)
+            memo_facts = tx_facts(anchored.split("/tx/")[1].split("?")[0])
+            wanted = f"mandato:v1:{line['proposal_id']}:{entry['hash']}:{signature}"
+            assert entry["payload"]["signature"] == signature == line["solana"]["signature"], entry["payload"]
+            assert [t["amount"] for t in paid_facts["transfers"]] == [2_000_000], paid_facts["transfers"]
+            assert line["usdc"] == 2.0 == entry["payload"]["amount_usdc"] and line["receipt_hash"] == entry["hash"]
+            assert any(wanted in str(m) for m in memo_facts["memos"]), memo_facts["memos"]
+            print(f"  audit: signature {signature[:12]} = receipt; on chain 2.00 USDC; memo names receipt {entry['hash'][:16]}")
+            shot(operator, "devnet-4f-bank-audit")
+            audited.get_by_role("button", name="დეტალები").click()
+            expect(operator.get_by_role("dialog", name="intent receipt")).to_contain_text("ჯაჭვი მთელია")
+            shot(operator, "devnet-4g-bank-audit-detail")
+            operator.goto(f"{base}/#/mandato/overview")
 
             user.goto(f"{base}/#/customer/wallet")
             wallet = user.get_by_test_id("wallet")
@@ -176,6 +213,10 @@ def devnet(out: Path, theme: str = "day") -> None:
             refund = links.nth(2).get_attribute("href")
             assert refund and link.match(refund) and refund != payment
             shot(user, "devnet-6-refunded")
+            operator.goto(f"{base}/#/mandato/audit")
+            back = operator.locator("[data-testid=audit-row][data-kind=refund]").first
+            assert real(back.get_by_role("link", name="Solana Explorer")) == refund, "the bank's refund link is not the customer's"
+            shot(operator, "devnet-6b-bank-audit-refund")
             print(f"  payment {payment}\n  refund  {refund}")
             browser.close()
     finally:
@@ -272,7 +313,8 @@ def main() -> None:
             expect(page.locator(".subnav a.on")).to_have_text("ჩემი კრიპტო საფულე")
             expect(page.get_by_test_id("wallet")).to_contain_text("Solana საფულე")  # the card inside keeps its name
             expect(page.get_by_test_id("wallet")).to_contain_text("USDC")
-            expect(page.get_by_test_id("wallet")).to_contain_text("Devnet")
+            expect(page.get_by_test_id("wallet")).to_contain_text("სიმულაცია")
+            expect(page.locator("main")).not_to_contain_text(re.compile("devnet", re.I))
             expect(page.get_by_test_id("activity")).to_contain_text("გადახდა")
             expect(page.get_by_test_id("wallet-row")).to_have_count(2)  # B1: the book and the price check, one row each
             checks = page.get_by_test_id("wallet-row").filter(has_text="ფასის შემოწმება ×1")
@@ -284,7 +326,7 @@ def main() -> None:
             more(page.locator(".wallet-page"), "დეტალები")
             expect(page.locator(".wallet-page")).to_contain_text("ფასის შემოწმებას აგენტი თავად იხდის, თუ: ავტომატურად ≤ 0.05 USDC")
             shot(page, f"49-wallet-{size}")
-            feed_page.goto(f"{base}/#/bank/overview")
+            feed_page.goto(f"{base}/#/mandato/overview")
             feed_page.reload()
             feed_page.get_by_role("group", name="Payment rails").get_by_role("button", name="Solana").click()
             rows = feed_page.get_by_test_id("feed").locator("li")
@@ -437,7 +479,7 @@ def main() -> None:
             seller.get_by_label("shop", exact=True).select_option("kidsworld")
             expect(seller.get_by_test_id("reputation")).to_contain_text("ახალი")
             expect(seller.get_by_test_id("score-source")).to_have_text("ბაზისური შეფასება · ისტორია ჯერ არ არის")
-            banker.goto(f"{base}/#/bank/merchants")
+            banker.goto(f"{base}/#/mandato/merchants")
             banker.reload()
             request = banker.get_by_test_id("address-request").first
             banker.get_by_label("address pin").fill(settings.operator_passcode)
@@ -546,10 +588,10 @@ def main() -> None:
             expect(page.get_by_test_id("list-spent").first).to_contain_text(value)
             page.goto(f"{base}/#/customer/orders")
             expect(page.locator("details.order").filter(has_text="ვეფხისტყაოსანი").first.locator("summary")).to_contain_text(value)
-            feed = open_page("bank/overview", "operator")
+            feed = open_page("mandato/overview", "operator")
             expect(feed.get_by_test_id("feed").locator("li").filter(has_text="ვეფხისტყაოსანი").first).to_contain_text(value)
             row = feed.get_by_test_id("feed").locator("li").filter(has_text="ვეფხისტყაოსანი").first
-            expect(row.get_by_test_id("outcome")).to_have_text("გადაიხადა · თქვენი დასტურით")  # A5
+            expect(row.get_by_test_id("outcome")).to_have_text("ჰკითხა · დაადასტურა მომხმარებელმა")  # A5
             expect(row).to_contain_text("(ASK)")
             expect(row).not_to_contain_text("ციფრული თარო ვეფხისტყაოსანი")  # A3
             feed.close()
@@ -581,17 +623,22 @@ def main() -> None:
         expect(home).to_have_url(f"{base}/#/customer/agent")
         tabs = home.get_by_role("navigation", name="როლები")
         expect(tabs.get_by_role("link")).to_have_count(4)
-        for name, route in (("ბანკი", "bank/overview"), ("მომხმარებელი", "customer/agent"), ("მაღაზია", "merchant"),
+        home.goto(f"{base}/#/")
+        home.get_by_role("link", name="Mandato AI", exact=True).click()  # the centre box of the diagram
+        expect(home).to_have_url(f"{base}/#/mandato/overview")
+        home.goto(f"{base}/#/customer/agent")
+        for name, route in (("Mandato", "mandato/overview"), ("მომხმარებელი", "customer/agent"), ("მაღაზია", "merchant"),
                             ("მთავარი", "")):
             tabs.get_by_role("link", name=name, exact=True).click()
             expect(home).to_have_url(f"{base}/#/{route}")
         home.set_viewport_size({"width": 390, "height": 844})  # the same choices as a list on a phone
-        for value, route in (("bank", "bank/overview"), ("home", "")):
+        for value, route in (("mandato", "mandato/overview"), ("home", "")):
             home.get_by_label("როლი", exact=True).select_option(value)
             expect(home).to_have_url(f"{base}/#/{route}")
         home.set_viewport_size({"width": 1440, "height": 1000})
         for old, new in (("user", "customer/agent"), ("orders", "customer/orders"), ("limits", "customer/limits"),
-                         ("bank", "customer/bank-app"), ("dashboard", "bank/overview"), ("shop", "lab"),
+                         ("bank", "customer/bank-app"), ("dashboard", "mandato/overview"), ("shop", "lab"),
+                         ("bank/overview", "mandato/overview"), ("bank/audit", "mandato/audit"), ("bank/policy", "mandato/policy"),
                          ("agent/connection", "customer/agent"), ("agent/log", "customer/agent"),
                          ("merchant/reputation", "merchant"), ("merchant/connection", "merchant")):
             home.goto(f"{base}/#/{old}")
@@ -765,7 +812,7 @@ def main() -> None:
         expect(user.locator(".history .purchase").first).to_contain_text("დაბლოკილია")
         shot(user, "08-hijacked-blocked")
 
-        dashboard = open_page("bank/overview", "operator")
+        dashboard = open_page("mandato/overview", "operator")
         expect(dashboard.get_by_test_id("feed")).to_contain_text("NoName")
         expect(dashboard.locator("table.tbc")).to_be_hidden()
         shot(dashboard, "09-dashboard")
@@ -806,7 +853,7 @@ def main() -> None:
 
         # 7. weights and rules
         dashboard.bring_to_front()
-        dashboard.goto(f"{base}/#/bank/policy")
+        dashboard.goto(f"{base}/#/mandato/policy")
         expect(dashboard.get_by_text("ვრცელდება ყველა მომხმარებელზე")).to_be_visible()
         expect(dashboard.get_by_label("threshold offset")).to_be_visible()
         expect(dashboard.get_by_text("როგორ ითვლება ქულა")).to_be_hidden()
@@ -865,14 +912,14 @@ def main() -> None:
         expect(orders.locator("body")).not_to_contain_text("სატესტო")
 
         # the bank's other screens, the merchant's seat and the agent's seat
-        dashboard.goto(f"{base}/#/bank/merchants")
+        dashboard.goto(f"{base}/#/mandato/merchants")
         table = dashboard.get_by_test_id("merchants")
         expect(table).to_contain_text("ბაზარი 24")
         dashboard.get_by_label("override pin").fill(settings.operator_passcode)
         dashboard.get_by_label("override zoomstore").select_option("block")
         expect(table.locator("tr").filter(has_text="ბაზარი 24")).to_contain_text("დაბლოკილი")
         shot(dashboard, "30-bank-merchants")
-        dashboard.goto(f"{base}/#/bank/audit")
+        dashboard.goto(f"{base}/#/mandato/audit")
         expect(dashboard.get_by_test_id("chain-check")).to_contain_text("ჯაჭვი მთელია")
         shot(dashboard, "31-bank-audit")
         merchant = open_page("merchant", "merchant")
@@ -1004,12 +1051,12 @@ def main() -> None:
         user.get_by_role("button", name="ვადასტურებ და ვიწყებ ძებნას →").click()
         sheet = user.get_by_role("dialog", name="bank confirmation")
         expect(sheet.get_by_test_id("solana_wallet")).to_be_checked()
-        expect(sheet).to_contain_text("Solana საფულე · devnet · test USDC")
+        expect(sheet).to_contain_text("Solana საფულე · სიმულაცია · test USDC")
         shot(user, "45-solana-instrument")
         sheet.get_by_test_id("pin").fill(settings.bank_pin)
         sheet.get_by_role("button", name="ვადასტურებ").click()
-        expect(decide.get_by_test_id("solana-tag")).to_contain_text("Devnet")
         expect(decide.get_by_test_id("solana-tag")).to_contain_text("სიმულაცია")
+        expect(decide.get_by_test_id("solana-tag")).not_to_contain_text("Devnet")
         expect(decide.locator(".product-head .money")).to_contain_text("2.00 USDC")  # crypto first, lari under it
         expect(decide.locator(".product-head .money small")).to_contain_text("≈")
         expect(decide.locator(".product-head h3")).to_have_text("ვეფხისტყაოსანი (ე-წიგნი)")  # A3: the shop is on its own line
@@ -1041,8 +1088,8 @@ def main() -> None:
         user.goto(f"{base}/#/customer/bank-app")
         expect(user.locator(".phone")).to_contain_text("USDC")
         shot(user, "48-solana-wallet-row")
-        crypto_screens(user, open_page("bank/overview", "operator"), open_page(""), "desktop")
-        store_screens(user, open_page("merchant", "merchant"), open_page("bank/merchants", "operator"), "desktop")
+        crypto_screens(user, open_page("mandato/overview", "operator"), open_page(""), "desktop")
+        store_screens(user, open_page("merchant", "merchant"), open_page("mandato/merchants", "operator"), "desktop")
 
         # a stale ten-minute session must not make the next PIN useless
         user.goto(f"{base}/#/customer/agent")
@@ -1090,7 +1137,7 @@ def main() -> None:
         ask("დინამიკი 150 ლარამდე")  # the phone section needs a task to look at
         sign()
 
-        def task(text: str, autonomy: str = "auto", start: bool = True) -> str:
+        def task(text: str, autonomy: str = "auto", start: bool = True, cards: tuple[str, ...] = ("card_visa",)) -> str:
             """A signed task made through the same calls the screens use, with the offline agent run to its end."""
             with httpx.Client(base_url=base, timeout=60) as api:
                 bank_token = api.post("/api/auth/login", json={"role": "bank", "secret": settings.bank_pin}).json()["token"]
@@ -1098,7 +1145,7 @@ def main() -> None:
                 api.post(f"/api/mandates/{draft['id']}/request-signature", headers=auth).raise_for_status()
                 shown = api.get(f"/api/mandates/{draft['id']}", headers=auth).json()["content_hash"]
                 api.post(f"/api/bank/mandates/{draft['id']}/sign", headers={"authorization": f"Bearer {bank_token}"},
-                         json={"pin": settings.bank_pin, "instruments": ["card_visa"], "content_hash": shown}).raise_for_status()
+                         json={"pin": settings.bank_pin, "instruments": list(cards), "content_hash": shown}).raise_for_status()
                 if start:
                     api.post("/api/demo/agent/runs", headers=auth, json={"mandate_id": draft["id"]}).raise_for_status()
                     for _ in range(80):
@@ -1135,6 +1182,8 @@ def main() -> None:
             side = page.locator(".app > aside")
             expect(side.get_by_test_id("group-waiting").locator("h3")).to_have_text("გელოდებათ · 1")
             expect(side.get_by_test_id("group-running").locator("button.task")).to_contain_text("ეძებს")
+            expect(side.get_by_test_id("group-running").locator("button.task")).not_to_contain_text("ეძებს…")
+            expect(page.locator(".stage summary").filter(has_text=re.compile("^დეტალები$"))).to_have_count(1)
             expect(side.get_by_test_id("group-done").locator("button.task")).to_have_count(3)
             expect(side.get_by_role("link", name="ყველა ისტორია → შეკვეთები")).to_be_visible()
             rows = side.locator("button.task").all_inner_texts()
@@ -1163,7 +1212,12 @@ def main() -> None:
             for item in sheet.locator("button").all():  # every control of the sheet is on the screen
                 where = item.bounding_box()
                 assert where["x"] >= 0 and where["x"] + where["width"] <= 390, f"the task sheet is wider than the phone: {where}"
-            fits(pocket, "61-task-sheet-phone")
+            overlay = sheet.bounding_box()
+            assert (overlay["x"], overlay["y"]) == (0, 0) and overlay["width"] >= 390 and overlay["height"] >= 844, overlay
+            assert pocket.evaluate("getComputedStyle(document.body).overflow") == "hidden"
+            time.sleep(0.4)
+            pocket.screenshot(path=out / "61-task-sheet-phone.png")  # what is on the screen: the overlay covers all of it
+            print("  ok 61-task-sheet-phone")
             sheet.get_by_test_id("group-done").locator("button.task").first.click()
             expect(sheet).to_have_count(0)
             expect(pocket.locator(".task-head")).to_be_visible()
@@ -1197,11 +1251,175 @@ def main() -> None:
                 errors.append(f"{name} scrolls sideways at 390px by {overflow}px")
             shot(page, name)
 
+        def console_words(page: Page) -> None:
+            """The console speaks about the customer, and never prints a minus before a zero."""
+            expect(page.locator("main")).not_to_contain_text("გკითხავთ")
+            expect(page.locator("main")).not_to_contain_text("−0.00")
+            expect(page.locator("main .devnet-chip")).to_have_count(0)  # nothing here is on devnet in mock mode
+
+        def mandato_pages() -> None:
+            """The tab is Mandato's console: its name, one lead per page, third-person wording."""
+            reset_demo()
+            task("ყურსასმენი 200 ლარამდე")
+            for narrow in (False, True):
+                page = phone("mandato/overview", "operator") if narrow else open_page("mandato/overview", "operator")
+                if not narrow:
+                    expect(page.get_by_role("navigation", name="როლები").get_by_role("link", name="Mandato", exact=True)).to_be_visible()
+                for sub_page, lead in (("overview", "Mandato AI ყოველ გადახდას ამოწმებს"), ("policy", "ბანკი აწესებს წესებს, Mandato AI"),
+                                       ("merchants", "Mandato AI თავად აფასებს მაღაზიებს"), ("audit", "ყოველი გადაწყვეტილება ხელმოწერილ ქვითარშია")):
+                    page.goto(f"{base}/#/mandato/{sub_page}")
+                    expect(page.locator("main p.lead").first).to_contain_text(lead)
+                    expect(page.get_by_text("კონსოლი ბანკისთვის · TBC")).to_be_visible()
+                    if sub_page == "policy":
+                        more(page, "Advanced")
+                        for title in ("Merchant score", "Customer score", "Payment rails"):
+                            part(page, title)
+                    time.sleep(0.8)
+                    console_words(page)
+                    (fits if narrow else shot)(page, f"70-mandato-{sub_page}{'-phone' if narrow else ''}")
+                page.close()
+            till = open_page("customer/bank-app", "user", "bank", width=520)
+            expect(till.locator(".phone")).to_contain_text("აქ TBC ატარებს გადახდას")
+            till.close()
+
+        def no_repeated_chip(page: Page) -> None:
+            """No verdict header says in a chip what its headline already says."""
+            for head in page.get_by_test_id("verdict").all():
+                sentence = head.locator("p").first.inner_text()
+                for chip in head.locator(".chip").all_inner_texts():
+                    assert chip not in sentence, f"the chip repeats the headline: {chip!r} under {sentence!r}"
+
+        def nothing_says_devnet(page: Page) -> None:
+            """In simulation no customer page claims to be on devnet."""
+            for sub_page in ("agent", "orders", "wallet", "limits", "bank-app"):
+                page.goto(f"{base}/#/customer/{sub_page}")
+                page.reload()
+                time.sleep(1.2)
+                for closed in page.locator("main details.order > summary").all()[:3]:
+                    closed.click()
+                time.sleep(0.8)
+                expect(page.locator("main")).not_to_contain_text(re.compile("devnet", re.I))
+                no_repeated_chip(page)
+
+        def ebook_usd() -> None:
+            """The sentence from the bug report, to the end: a USDC shop, paid in USDC."""
+            reset_demo()
+            page = open_page("customer/agent", "user")
+            empty_form(page)
+            page.get_by_test_id("request").fill("E wigni minda 10 usd mde")
+            page.get_by_role("button", name="მოძებნე").click()
+            expect(page.get_by_test_id("rail-only")).to_contain_text("USDC")
+            expect(page.locator("main")).not_to_contain_text(re.compile("devnet", re.I))
+            page.get_by_role("button", name="ვადასტურებ და ვიწყებ ძებნას →").click()
+            sheet = page.get_by_role("dialog", name="bank confirmation")
+            expect(sheet.get_by_test_id("solana_wallet")).to_be_checked()
+            expect(sheet).not_to_contain_text(re.compile("devnet", re.I))
+            sheet.get_by_test_id("pin").fill(settings.bank_pin)
+            sheet.get_by_role("button", name="ვადასტურებ").click()
+            card = page.get_by_role("region", name="decision")
+            expect(card.or_(page.locator(".card.bought")).first).to_be_visible()
+            if card.count():
+                expect(card).to_contain_text("USDC")
+                if card.get_by_test_id("pin").count():
+                    card.get_by_test_id("pin").fill(settings.bank_pin)
+                card.get_by_role("button", name="კი, მიყიდე").click()
+            bought = page.locator(".card.bought")
+            expect(bought).to_contain_text("USDC")
+            expect(bought).to_contain_text(re.compile("ციფრული თარო|აპ-გასაღები|კრიპტო დილსი"))
+            expect(page.locator("main")).not_to_contain_text("მაინც მიყიდე")
+            expect(bought.get_by_test_id("verdict")).to_contain_text("თქვენი დასტურით")
+            expect(bought.get_by_test_id("verdict").locator(".chip")).to_have_count(0)
+            no_repeated_chip(page)
+            shot(page, "69-ebook-usd")
+            nothing_says_devnet(page)
+            page.goto(f"{base}/#/customer/agent")
+            empty_form(page)
+            page.get_by_test_id("request").fill("E wigni minda 0.5 usd mde")
+            page.get_by_role("button", name="მოძებნე").click()
+            page.get_by_role("button", name="ვადასტურებ და ვიწყებ ძებნას →").click()
+            sheet.get_by_test_id("pin").fill(settings.bank_pin)
+            sheet.get_by_role("button", name="ვადასტურებ").click()
+            floor = page.get_by_test_id("dollar-floor")
+            expect(floor).to_contain_text("0.5 $-მდე ვერ ვიპოვე. ყველაზე იაფი: 1.00 USDC")
+            expect(page.locator(".task-head").get_by_test_id("task-pill")).to_have_text("გკითხავთ")
+            waiting = page.locator(".app > aside").get_by_test_id("group-waiting")
+            expect(waiting.locator("button.task")).to_contain_text("გკითხავთ")
+            expect(page.locator(".app > aside").get_by_test_id("group-running")).to_have_count(0)
+            expect(page.locator(".stage")).not_to_contain_text(re.compile("სხვა ვარიანტები|სხვა ვარიანტი არ მოიძებნა"))
+            shot(page, "69b-ebook-too-low")
+            floor.get_by_role("button", name="ბიუჯეტის გაზრდა").click()
+            expect(page.locator(".card.review .quote")).to_contain_text("1 $")
+            page.close()
+
+        def bank_audit() -> None:
+            """The bank's Audit page by customer, on a desktop and a phone."""
+            reset_demo()
+            task("ყურსასმენი 200 ლარამდე")
+            task("ციფრული წიგნი 10 ლარამდე", cards=("solana_wallet",))  # the same request as the Solana button on Home
+            desk = open_page("mandato/audit", "operator")
+            people = desk.get_by_test_id("customers").get_by_role("button")
+            expect(people).to_have_count(3)
+            expect(people.nth(0)).to_have_attribute("aria-pressed", "true")  # the real customer is open first
+            expect(people.nth(0)).to_contain_text("Customer score")
+            expect(people.nth(0)).to_contain_text("USDC")
+            rows = desk.get_by_test_id("audit-row")
+            chain = desk.locator("[data-testid=audit-row][data-rail=solana_usdc]").first
+            expect(chain).to_contain_text("USDC")
+            expect(chain.locator(".proof")).to_contain_text("სიმულაცია")  # a simulated payment never gets an Explorer link
+            expect(chain).not_to_contain_text("Devnet")
+            for at in range(rows.count()):
+                assert rows.nth(at).locator(".proof > *").count() <= 2, rows.nth(at).inner_text()
+            expect(people.nth(1)).to_contain_text("დემო")
+            expect(desk.locator("body")).not_to_contain_text(re.compile("საჩვენებელი|seeded"))
+            expect(desk.get_by_test_id("console-verdict").first).to_contain_text(re.compile("^(გადაიხადა|ჰკითხა|დაბლოკა) · "))
+            expect(desk.locator("[data-testid=audit-row][data-kind=checks] .what b")).to_have_text(re.compile(r"^ფასის შემოწმება ×\d+$"))
+            expect(chain).to_contain_text("ქვითარი შემოწმდა")
+            expect(desk.locator("[data-testid=audit-row][data-rail=tbc_card]").first).to_contain_text("ქვითარი შემოწმდა")
+            shot(desk, "66-audit-customers")
+            chips = desk.get_by_role("group", name="Payment rails")
+            chips.get_by_role("button", name="Solana · USDC").click()
+            expect(desk.locator("[data-testid=audit-row][data-rail=tbc_card]")).to_have_count(0)
+            expect(chain).to_be_visible()
+            chips.get_by_role("button", name="ყველა").click()
+            desk.locator("[data-testid=audit-row][data-rail=tbc_card]").first.get_by_role("button", name="დეტალები").click()
+            drawer = desk.get_by_role("dialog", name="intent receipt")
+            expect(drawer).to_contain_text("ჯაჭვი მთელია")
+            expect(drawer.get_by_role("button", name=re.compile("კი, მიყიდე|ვადასტურებ"))).to_have_count(0)
+            expect(drawer.locator(".chain")).not_to_contain_text(re.compile("MANDATE_|PAYMENT_|DECISION"))
+            expect(drawer).to_contain_text("(გადაწყვეტილების დროს)")
+            console_words(desk)
+            shot(desk, "67-audit-detail")
+            drawer.get_by_role("button", name="დახურვა").click()
+            log = desk.locator("section.card").filter(has=desk.get_by_role("heading", name="Audit log"))
+            people.nth(1).click()
+            expect(rows).to_have_count(4)
+            expect(desk.get_by_test_id("transactions").locator("a")).to_have_count(0)
+            expect(desk.locator("[data-testid=audit-row][data-rail=solana_usdc]")).to_have_count(0)
+            log.get_by_role("checkbox", name="მხოლოდ ამ მომხმარებლის").check()
+            expect(log).to_contain_text("ამ მომხმარებელზე ჩანაწერი არ არის")
+            shot(desk, "68-audit-demo-customer")
+            pocket = phone("mandato/audit", "operator")
+            expect(pocket.get_by_test_id("audit-row").first).to_be_visible()
+            for person in pocket.get_by_test_id("customers").get_by_role("button").all():
+                assert person.bounding_box()["height"] < 52, "one line per customer on a phone"
+            expect(pocket.get_by_test_id("selected-numbers")).to_contain_text("ამ თვეში")
+            for line in pocket.get_by_test_id("selected-numbers").locator("> span").all():
+                assert line.bounding_box()["height"] < 28, f"a number is broken over lines: {line.inner_text()}"
+            first = pocket.get_by_test_id("audit-row").first
+            rail, verdict = first.locator(".rail").bounding_box(), first.locator(".verdict").bounding_box()
+            assert rail["y"] + rail["height"] <= verdict["y"] + 1 or rail["x"] + rail["width"] <= verdict["x"], "the rail and the verdict overlap"
+            fits(pocket, "66-audit-phone")
+            pocket.locator("[data-testid=audit-row][data-rail=solana_usdc]").first.get_by_role("button", name="დეტალები").click()
+            expect(pocket.get_by_role("dialog", name="intent receipt")).to_be_visible()
+            fits(pocket, "67-audit-detail-phone")
+            for opened in (desk, pocket):
+                opened.close()
+
         def advanced() -> None:
             """The bank's Advanced section, the Live feed and the customer's own score, on a desktop and a phone."""
             reset_demo()
             task("ყურსასმენი 200 ლარამდე")
-            desk = open_page("bank/policy", "operator")
+            desk = open_page("mandato/policy", "operator")
             more(desk, "Advanced")
             titles = desk.locator("details.sub > summary > b").all_inner_texts()
             assert titles == ["როგორ ითვლება ქულა", "Merchant score", "Customer score", "Payment rails", "წონები",
@@ -1216,30 +1434,41 @@ def main() -> None:
             rows = desk.get_by_test_id("rail-rows").locator("li")
             expect(rows).to_have_count(5)
             expect(desk.get_by_text("• შეცვლილი")).to_have_count(0)
+            expect(desk.get_by_label("merchant_score.injection", exact=True)).to_be_hidden()  # penalties start folded
+            expect(desk.get_by_label("merchant_score.trusted_from")).to_be_visible()
+            expect(desk.get_by_label("customer_score.start")).to_be_visible()
+            folded = desk.locator("details.penalties").first
+            folded.locator("summary").click()
+            expect(folded.locator("thead")).to_contain_text("მაქს.")
+            expect(desk.get_by_label("merchant_score.injection", exact=True)).to_be_visible()
             desk.get_by_role("button", name="ახალი მომხმარებელი, უცნობი მაღაზია").click()
             expect(desk.get_by_test_id("trial")).to_contain_text("ASK")
             desk.get_by_label("merchant_score.trusted_from").fill("90")
-            expect(desk.locator("details.sub").nth(1).locator("summary")).to_contain_text("• შეცვლილი")
+            expect(desk.locator("details.sub").nth(1).locator("> summary")).to_contain_text("• შეცვლილი")
             desk.get_by_label("merchant_score.trusted_from").fill("80")
             desk.get_by_label("rail bank_account", exact=True).uncheck()
+            dollars = desk.get_by_label("rail solana_usdc max_auto")
+            dollars.press_sequentially("0.05")  # typed key by key: a ceiling in cents must survive being typed
+            expect(dollars).to_have_value("0.05")
+            dollars.fill("")
             desk.get_by_label("rail tbc_card max_auto").fill("900")
             shot(desk, "63-advanced-cards")
             desk.get_by_label("policy pin").fill(settings.operator_passcode)
             desk.get_by_role("button", name="შენახვა", exact=True).click()
             expect(desk.get_by_text("შენახულია", exact=True)).to_be_visible()
-            pocket = phone("bank/policy", "operator")
+            pocket = phone("mandato/policy", "operator")
             more(pocket, "Advanced")
             for title in ("Merchant score", "Customer score", "Payment rails"):
                 part(pocket, title)
             expect(pocket.get_by_test_id("rail-rows").locator("li")).to_have_count(5)
             fits(pocket, "63-advanced-phone")
-            desk.goto(f"{base}/#/bank/overview")
+            desk.goto(f"{base}/#/mandato/overview")
             chips = desk.get_by_role("group", name="Payment rails")
             expect(desk.get_by_role("heading", name="Live feed")).to_be_visible()
             expect(chips.get_by_role("button", name="TBC ბარათი")).to_be_visible()
             expect(chips.get_by_role("button", name="ანგარიში")).to_have_count(0)  # the bank switched it off
             shot(desk, "64-live-feed")
-            fits(phone("bank/overview", "operator"), "64-live-feed-phone")
+            fits(phone("mandato/overview", "operator"), "64-live-feed-phone")
             for seat, name in ((open_page("customer/limits", "user"), "65-limits-customer-score"),
                                (phone("customer/limits", "user"), "65-limits-customer-score-phone")):
                 card = seat.get_by_test_id("customer-score")
@@ -1250,13 +1479,16 @@ def main() -> None:
                 expect(seat.get_by_role("switch", name="საბანკო ანგარიში (Open Banking)")).to_be_disabled()
                 expect(seat.get_by_role("switch", name="TBC ბარათი")).to_be_enabled()
                 (fits if seat.viewport_size["width"] < 1000 else shot)(seat, name)
-            desk.goto(f"{base}/#/bank/policy")
+            desk.goto(f"{base}/#/mandato/policy")
             desk.get_by_label("policy pin").fill(settings.operator_passcode)
             desk.get_by_role("button", name="საწყისზე დაბრუნება").click()
             expect(desk.get_by_text("საწყისი წესები დაბრუნდა")).to_be_visible()
             for opened in (desk, pocket):
                 opened.close()
 
+        ebook_usd()
+        mandato_pages()
+        bank_audit()
         advanced()
         task_list(user)
         small = phone("customer/agent", "user")
@@ -1304,8 +1536,8 @@ def main() -> None:
         tabs_page.close()
         pocket = phone("customer/wallet", "user")
         fits(pocket, "21c-phone-wallet-empty")
-        for route, role in (("bank/overview", "operator"), ("bank/policy", "operator"), ("bank/merchants", "operator"),
-                            ("bank/audit", "operator"), ("merchant", "merchant"), ("lab", "user")):
+        for route, role in (("mandato/overview", "operator"), ("mandato/policy", "operator"), ("mandato/merchants", "operator"),
+                            ("mandato/audit", "operator"), ("merchant", "merchant"), ("lab", "user")):
             fits(phone(route, role), f"21b-phone-{route.replace('/', '-')}")
         # a purchase in dollars and a declined card turned into an installment, on a desktop and on a phone
         def typed_task(page: Page, text: str, cards: tuple[str, ...] = ("card_visa",)) -> None:
@@ -1418,8 +1650,8 @@ def main() -> None:
                 f"a USDC order row overlaps on a phone: {state} {title} {price}"
         fits(pocket, "53b-phone-usdc-orders")
         pocket.goto(f"{base}/#/customer/agent")
-        crypto_screens(pocket, phone("bank/overview", "operator"), phone(""), "phone")
-        store_screens(pocket, phone("merchant", "merchant"), phone("bank/merchants", "operator"), "phone")
+        crypto_screens(pocket, phone("mandato/overview", "operator"), phone(""), "phone")
+        store_screens(pocket, phone("merchant", "merchant"), phone("mandato/merchants", "operator"), "phone")
         for narrow in (pocket,):
             over = narrow.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             if over > 0:

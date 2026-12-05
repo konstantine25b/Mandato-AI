@@ -29,7 +29,7 @@ export default function Wallet() {
     <div className="limits-page wallet-page">
       <h1>ჩემი კრიპტო საფულე</h1>
       <section className="card wallet" data-testid="wallet">
-        <header><h2><BrandMark brand="solana" size={20} /> Solana საფულე</h2><span><DevnetChip /> <span className="devnet-chip">სატესტო თანხა</span></span></header>
+        <header><h2><BrandMark brand="solana" size={20} /> Solana საფულე</h2><span>{live ? <DevnetChip /> : <em>სიმულაცია</em>} <span className="devnet-chip">სატესტო თანხა</span></span></header>
         {data.address ? <p><Address value={data.address} /></p> : <p className="hint">{live ? "საფულე ამ წუთას არ პასუხობს." : "სიმულაცია: ნამდვილი მისამართი არ არის."}</p>}
         <div className="balances">
           <Money usdc={data.usdc ?? 0} gelValue={data.usdc != null ? lari(data.usdc) : null} big />
@@ -42,7 +42,7 @@ export default function Wallet() {
           <div key={`checks-${a.mandate_id}`} className="chain-row" data-testid="wallet-row">
             <span><b>ფასის შემოწმება ×{a.count}</b><small>{when(a.at)} · {a.task}</small></span>
             <Money usdc={a.usdc} gelValue={a.gel} />
-            <span className="links"><DevnetChip />{!live && <em>სიმულაცია</em>}</span>
+            <span className="links">{live ? <DevnetChip /> : <em>სიმულაცია</em>}</span>
             {live && (
               <details className="checks"><summary>ტრანზაქციები</summary>
                 {a.items!.map((i) => <p key={i.signature}><code title={i.signature}>{short(i.signature)}</code> <ExplorerLink href={i.explorer} /> {i.memo_explorer && <span className="memo-link"><ExplorerLink href={i.memo_explorer} label="ქვითარი" /></span>}</p>)}
@@ -53,7 +53,7 @@ export default function Wallet() {
           <div key={a.signature} className="chain-row" data-testid="wallet-row">
             <span><b>{KIND[a.kind]}</b> · {a.shop_name}<small>{when(a.at)} · <code title={a.signature}>{short(a.signature)}</code></small></span>
             <Money usdc={a.usdc} gelValue={a.gel} />
-            <span className="links"><DevnetChip /> {a.explorer ? <ExplorerLink href={a.explorer} /> : <em>სიმულაცია</em>}
+            <span className="links">{live && <DevnetChip />} {a.explorer ? <ExplorerLink href={a.explorer} /> : <em>სიმულაცია</em>}
               {a.memo_explorer && <> <span className="memo-link"><ExplorerLink href={a.memo_explorer} label="ქვითარი" /></span></>}</span>
             {a.kind === "paid" && <ChainStatus id={a.proposal_id} simulated={!live} compact />}
           </div>

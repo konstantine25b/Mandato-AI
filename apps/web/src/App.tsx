@@ -71,7 +71,7 @@ export default function App() {
     : section === "lab" ? <Lab />
     : section === "customer" ? (sub === "bank-app" ? <LoginGate role="bank"><Bank /></LoginGate>
       : sub === "wallet" ? <Wallet /> : sub === "orders" ? <Orders /> : sub === "limits" ? <Limits /> : <User />)
-    : section === "bank" ? <Dashboard key={sub} tab={sub} />
+    : section === "mandato" ? <Dashboard key={sub} tab={sub} />
     : <Merchant />;
   const gate = section === "lab" ? "user" : info?.login;
   return (
@@ -84,7 +84,7 @@ export default function App() {
         <div className="tabs" role="navigation" aria-label="როლები">
           {SECTIONS.map((s) => (
             <a key={s.id} href={hrefOf(s.id)} className={s.id === section ? "on" : ""} aria-current={s.id === section ? "page" : undefined}>
-              <s.icon size={16} aria-hidden /> <em>{s.name}</em></a>
+              {s.icon === "mark" ? <img src={mandatoMark} width={16} height={16} alt="" /> : <s.icon size={16} aria-hidden />} <em>{s.name}</em></a>
           ))}
         </div>
         <select className="role-select" aria-label="როლი" value={section === "lab" ? "" : section}

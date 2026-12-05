@@ -26,7 +26,7 @@ class Auth:
 
     on_wrong = None  # told which role's code was typed wrong
 
-    def check_secret(self, role: str, secret: str) -> None:
+    def check_secret(self, role: str, secret: str, signing_in: bool = False) -> None:
         """Verify a passcode or PIN, locking the role briefly after repeated failures."""
         recent = [t for t in self._failures[role] if t > time.time() - FAILURE_WINDOW]
         self._failures[role] = recent
@@ -35,7 +35,7 @@ class Auth:
         expected = self._passcodes.get(role)
         if expected is None or not secrets.compare_digest(secret.encode(), expected.encode()):
             recent.append(time.time())
-            if self.on_wrong:
+            if self.on_wrong and not signing_in:  # anyone can try to sign in; that says nothing about the customer
                 self.on_wrong(role)
             raise HTTPException(401, "wrong code")
 
@@ -43,11 +43,12 @@ class Auth:
         return hmac.new(self._secret, body.encode(), hashlib.sha256).hexdigest()
 
     def login(self, role: str, secret: str, seconds: int | None = None) -> str:
-        self.check_secret(role, secret)
+        self.check_secret(role, secret, signing_in=True)
         body = f"{role}.{int(time.time()) + (seconds or SESSION_SECONDS)}"
         return f"{body}.{self._sign(body)}"
 
-    def require(self, *roles: str):
+    def require(self, *roles: str, refusal: int = 401):
+        """``refusal``: what a valid session of the wrong role gets."""
         def dependency(authorization: str | None = Header(None)) -> str:
             token = (authorization or "").removeprefix("Bearer ")
             body, _, signature = token.rpartition(".")
@@ -57,7 +58,7 @@ class Auth:
             if int(expires) < time.time():
                 raise HTTPException(401, "login required")
             if token_role not in roles:
-                raise HTTPException(401, f"a {' or '.join(roles)} session is required")
+                raise HTTPException(refusal, f"a {' or '.join(roles)} session is required")
             return token_role
 
         return dependency

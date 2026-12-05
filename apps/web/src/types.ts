@@ -15,7 +15,7 @@ export interface Instrument { id: string; type: string; description: string; rai
 export interface Mandate {
   created_at: number;
   id: string; status: string; user_text: string; constraints: Constraints;
-  summary: { summary_ka?: string; summary_parts?: { text: string; edited: boolean }[]; assumptions?: string[]; model?: string; test_cases?: TestCase[] };
+  summary: { usd?: number; summary_ka?: string; summary_parts?: { text: string; edited: boolean }[]; assumptions?: string[]; model?: string; test_cases?: TestCase[] };
   instruments: Instrument[]; spent_gel: number; machine_gel?: number; may_pay_price_checks?: boolean; purchases: number; content_hash: string; signed_at: number | null;
 }
 
@@ -39,7 +39,7 @@ export interface Item {
 export interface Receipt { seq: number; ts: number; type: string; hash: string; payload: Record<string, unknown> }
 
 export interface Proposal {
-  paid_over?: string; id: string; mandate_id: string; merchant_id: string; merchant_name: string; decision: Decision;
+  paid_over?: string; can_retry?: boolean; id: string; mandate_id: string; merchant_id: string; merchant_name: string; decision: Decision;
   score: number | null; stakes: string | null; status: string; reasons: Reason[];
   auditor: { available?: boolean; explanation_ka?: string; model?: string };
   alternatives: Alternative[]; justification: string; result_code: string | null; note: string;
@@ -146,7 +146,7 @@ export interface Card_ { rail_off?: "bank" | "you" | null; id: string; kind: str
 export interface Note { id: number; ts: number; kind: string; tone: string; text: string; proposal_id: string; mandate_id: string; seen: number; done: boolean }
 export type Order = Proposal;
 
-export interface Bounds { max_per_purchase: number; max_monthly: number; max_auto_amount: number; installments_allowed: boolean; rails: { id: string; label: string; enabled: boolean }[] }
+export interface Bounds { max_per_purchase: number; max_monthly: number; max_auto_amount: number; installments_allowed: boolean; solana_mode: string; rails: { id: string; label: string; enabled: boolean }[] }
 export interface Rail { enabled: boolean; max_auto: number | null; max_payment_usd?: number; per_task_usd?: number; per_day_usd?: number }
 export interface CustomerScore { score: number; tier: string; line: string; window_days: number; start: number; reasons: { code: string; delta: number; text_ka: string }[] }
 export interface Reputation {
@@ -172,3 +172,13 @@ export interface SolanaStatus {
 
 export interface TaskRow { id: string; created_at: number; text: string; display: { status: string; pill: string; title: string; product: string; price: string } }
 export interface Tasks { waiting: TaskRow[]; running: TaskRow[]; done: TaskRow[]; finished: number; open: string | null }
+
+export interface AuditCustomer { id: string; name: string; demo: boolean; score: number; tier: string; paused: boolean; month_gel: number; month_usdc: number; transactions: number; blocked: number }
+export interface AuditCheck { signature: string; explorer: string | null; memo_explorer: string | null; at: number; receipt_hash: string | null; receipt_ok: boolean; proposal_id: string }
+export interface AuditRow {
+  key: string; kind: "purchase" | "refund" | "checks" | "seeded"; at: number; task: string; shop: string; shop_name: string; items: string;
+  amount_gel: number; usdc: number | null; rail: string; decision: Decision | null; decided_by: string | null; status: string;
+  approved?: boolean; refund_refused: string | null; proposal_id: string | null; payment_id: string | null; receipt_hash: string | null; receipt_ok: boolean | null;
+  solana: { mode: string; signature?: string; explorer?: string | null; memo?: string | null; memo_explorer?: string | null } | null;
+  count?: number; checks?: AuditCheck[];
+}

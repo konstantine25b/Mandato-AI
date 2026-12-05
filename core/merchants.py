@@ -6,6 +6,7 @@ is pinned the first time a merchant is seen.
 
 from __future__ import annotations
 
+import json
 import asyncio
 import re
 import time
@@ -137,8 +138,10 @@ class Merchants:
             jwk = dict(profile["signing_keys"][0])
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise MerchantError("MERCHANT_BAD_RESPONSE", "no signing key") from exc
-        self.db.insert("merchants", id=merchant_id, name=REGISTRY[merchant_id].name, public_jwk=jwk)
-        return jwk
+        # two payments may meet a new shop at once: the first key stored is the one that stays pinned
+        self.db.execute("INSERT OR IGNORE INTO merchants (id, name, public_jwk_json) VALUES (?, ?, ?)",
+                        (merchant_id, REGISTRY[merchant_id].name, json.dumps(jwk)))
+        return self.db.one("SELECT public_jwk_json FROM merchants WHERE id = ?", (merchant_id,))["public_jwk"]
 
     async def verify_checkout(self, merchant_id: str, token: str) -> Checkout:
         """The only way a price enters Mandato AI: from a checkout the merchant signed."""
