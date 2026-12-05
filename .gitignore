@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+node_modules/
+dist/
+.DS_Store
+.pytest_cache/
+data/
+apps/web/dist/
+eval/reports/*.tmp
+.ruff_cache/
+solana/keys/
+.env.solana
+solana/node_modules/

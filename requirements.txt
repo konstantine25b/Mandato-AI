@@ -1,0 +1,15 @@
+# Mandato AI — Python dependencies (installed by scripts/setup_mac.sh)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+httpx>=0.27
+httpx2>=2.0
+python-dotenv>=1.0
+python-multipart>=0.0.9   # form bodies (tpay access-token)
+mcp>=2.3,<3             # Model Context Protocol SDK v2 (shops + payment gateway)
+anthropic>=2.15,<3      # Claude: shopping agent, mandate compiler, auditor
+pyjwt>=2.9              # ES256 signatures (mandates, checkouts, receipts)
+cryptography>=43
+matplotlib>=3.9         # calibration chart
+pytest>=8.3
+playwright>=1.45        # browser test of the web screens
