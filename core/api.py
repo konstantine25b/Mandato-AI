@@ -1200,17 +1200,19 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             raise HTTPException(409, "this mandate is not waiting for a signature")
         if body.content_hash != content_hash(row):
             raise HTTPException(409, "the limits changed since they were shown; review them again")
+        constraints, narrowed = row["constraints"], None
         if set(body.instruments) == {WALLET_ID}:  # the wallet pays only USDC shops: the task is limited to them
-            c = row["constraints"]
+            c = constraints
             shops = [m for m in c["allowed_merchants"] if usdc_only(m) and set(SHOPS[m].categories) & set(c["categories"])]
             if shops and shops != c["allowed_merchants"]:  # with no USDC shop at all nothing is offered to the agent
-                row = {**row, "constraints": {**c, "allowed_merchants": shops}}
-                s.db.update("mandates", mandate_id, constraints=row["constraints"])
-                s.receipts.append("MANDATE_EDITED", mandate_id, {"allowed_merchants": shops, "why": "paid from the Solana wallet"})
+                constraints, narrowed = {**c, "allowed_merchants": shops}, shops
         saved = [
-            await save_instrument(instrument_id, f"pi_{number}", row["constraints"], f"{mandate_id}-{number}")
+            await save_instrument(instrument_id, f"pi_{number}", constraints, f"{mandate_id}-{number}")
             for number, instrument_id in enumerate(dict.fromkeys(body.instruments), start=1)
         ]
+        if narrowed:  # only once every instrument went through: a refused card leaves the draft as the person saw it
+            s.db.update("mandates", mandate_id, constraints=constraints)
+            s.receipts.append("MANDATE_EDITED", mandate_id, {"allowed_merchants": narrowed, "why": "paid from the Solana wallet"})
         s.mandates.sign(mandate_id, saved)
         return mandate_view(s.mandates.get(mandate_id))
 

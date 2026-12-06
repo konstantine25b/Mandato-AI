@@ -223,3 +223,14 @@ async def test_the_wallet_is_not_called_devnet_in_simulation(world):
     mandate = await wallet(world)
     assert "devnet" not in world.s.mandates.get(mandate)["instruments"][0]["description"]
     assert (await world.http.get("/api/user/bounds", headers=user)).json()["solana_mode"] == "mock"
+
+
+async def test_a_refused_wallet_leaves_the_draft_as_the_person_saw_it(world):
+    draft = await compile_for(world, "ციფრული წიგნი ან ტექნიკა 100 ლარამდე")
+    shown = world.s.mandates.get(draft["id"])
+    world.s.solana.mode = "off"  # the wallet cannot be used at all
+    refused = await sign(world, draft, ["solana_wallet"])
+    assert refused.status_code == 409
+    after = world.s.mandates.get(draft["id"])
+    assert after["constraints"] == shown["constraints"] and after["status"] == "pending_signature"
+    assert not [e for e in world.s.receipts.entries([draft["id"]]) if e["type"] == "MANDATE_EDITED"]

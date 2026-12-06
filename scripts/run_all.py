@@ -125,10 +125,10 @@ def main() -> None:
         print(
             f"\nModels: {settings.llm_provider}"
             + (f"  — {settings.llm_warning}" if settings.llm_warning else "")
-            + f"\n\nOpen {settings.core_url}/#/user      code {settings.user_passcode}"
-            f"\n     {settings.core_url}/#/bank      PIN  {settings.bank_pin}"
-            f"\n     {settings.core_url}/#/dashboard"
-            f"\n     {settings.core_url}/#/shop\n\nCtrl-C to stop.",
+            + f"\n\nOpen {settings.core_url}/#/customer/agent      code {settings.user_passcode}"
+            f"\n     {settings.core_url}/#/customer/bank-app   PIN  {settings.bank_pin}"
+            f"\n     {settings.core_url}/#/mandato/overview    code {settings.operator_passcode}"
+            f"\n     {settings.core_url}/#/merchant            code {settings.merchant_passcode}\n\nCtrl-C to stop.",
             flush=True,
         )
         while True:
