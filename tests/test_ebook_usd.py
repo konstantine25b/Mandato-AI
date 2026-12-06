@@ -234,3 +234,36 @@ async def test_a_refused_wallet_leaves_the_draft_as_the_person_saw_it(world):
     after = world.s.mandates.get(draft["id"])
     assert after["constraints"] == shown["constraints"] and after["status"] == "pending_signature"
     assert not [e for e in world.s.receipts.entries([draft["id"]]) if e["type"] == "MANDATE_EDITED"]
+
+
+# -- final check (6 December) -------------------------------------------------------------------
+async def test_spent_and_held_money_are_shown_apart_and_the_limits_still_count_both(world):
+    user = await world.login("user")
+    paid = world.row(await world.buy(await world.mandate(autonomy="auto"), "techshop", "SP-JBLGO4"))
+    assert paid["status"] == "CAPTURED"
+    await world.http.put("/api/operator/policy", headers=await world.login("operator"), json={"pin": "2222", "policy": {
+        **(await world.http.get("/api/operator/policy", headers=await world.login("operator"))).json()["policy"],
+        "bounds": {"max_per_purchase": 5000, "max_monthly": 20000, "max_auto_amount": 10}}})
+    waiting = await world.buy(await world.mandate(), "gadgethub", "SP-JBLGO4")
+    waiting = world.row(waiting)
+    assert waiting["status"] == "AWAITING_APPROVAL"
+    me = (await world.http.get("/api/user/profile", headers=user)).json()
+    assert me["spent_this_month_gel"] == paid["total_minor"] / 100 and me["held_this_month_gel"] == waiting["total_minor"] / 100
+    # the limits count both: the held amount still stands against the monthly limit
+    assert world.engine.spent_this_month("demo-user") == paid["total_minor"] + waiting["total_minor"]
+    task = (await world.http.get(f"/api/mandates/{waiting['mandate_id']}", headers=user)).json()
+    assert (task["spent_gel"], task["held_gel"]) == (0, waiting["total_minor"] / 100)
+    once = (await world.http.get(f"/api/mandates/{paid['mandate_id']}", headers=user)).json()
+    assert (once["spent_gel"], once["held_gel"]) == (paid["total_minor"] / 100, 0)
+
+
+async def test_a_new_ordinary_task_starts_from_the_standing_choice_and_a_scenario_from_its_own(world):
+    user = await world.login("user")
+    profile = (await world.http.get("/api/user/profile", headers=user)).json()["profile"]
+    for standing in ("suggest", "auto"):
+        await world.http.put("/api/user/profile", headers=user, json={"pin": "1234", "profile": {**profile, "autonomy": standing}})
+        out = (await world.http.post("/api/mandates/compile", headers=user, json={"user_text": "ჩაიდანი 100 ლარამდე"})).json()
+        assert out["mandate"]["constraints"]["autonomy"] == standing
+    scenario = (await world.http.post("/api/mandates/compile", headers=user,
+                                      json={"user_text": "ჩაიდანი 100 ლარამდე", "autonomy": "suggest"})).json()
+    assert scenario["mandate"]["constraints"]["autonomy"] == "suggest"

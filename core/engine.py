@@ -46,6 +46,9 @@ log = logging.getLogger("mandato.engine")
 # Statuses that still reserve budget and count as a purchase.
 ACTIVE = ("PROCESSING", "AWAITING_APPROVAL", "CAPTURED", "UNKNOWN", "RELEASE_PENDING",
           "PARTIALLY_REFUNDED", "REFUND_REQUESTED")
+# Reserved but not paid yet: a question is open, or the bank is still answering. It counts against every limit,
+# and the screens say "held", not "spent".
+HELD = ("AWAITING_APPROVAL", "PROCESSING", "UNKNOWN", "RELEASE_PENDING")
 RATE_LIMIT = (8, 600)  # proposals per mandate per window (seconds)
 FREEZE_AFTER_BLOCKS = (5, 3600)
 REPEAT_WINDOW = 3600
@@ -144,6 +147,13 @@ class Engine:
         rows = self.db.all(f"SELECT total_minor, refunded_minor, signals_json FROM proposals WHERE {field} = ?"
                            f" AND created_at >= ? AND status IN ({marks})", (value, since, *ACTIVE))
         return sum(r["total_minor"] - r["refunded_minor"] for r in rows if r["signals"].get("micro"))
+
+    def held(self, field: str, value: str, since: float = 0.0) -> int:
+        """Tetri of purchases still waiting, for one task or one person. Only words change: limit checks count them."""
+        marks = ",".join("?" for _ in HELD)
+        rows = self.db.all(f"SELECT total_minor, refunded_minor, signals_json FROM proposals WHERE {field} = ?"
+                           f" AND created_at >= ? AND status IN ({marks})", (value, since, *HELD))
+        return sum(r["total_minor"] - r["refunded_minor"] for r in rows if not r["signals"].get("micro"))
 
     def month_start(self) -> float:
         return time.mktime(self.today().replace(day=1).timetuple())

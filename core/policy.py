@@ -268,12 +268,23 @@ class CustomerScoreRule(BaseModel):
     good_purchase_max: int = Field(default=24, ge=0, le=100)
     refund: int = Field(default=5, ge=0, le=100)
     refund_max: int = Field(default=15, ge=0, le=100)
-    declined: int = Field(default=10, ge=0, le=100)  # a payment the bank declined, or a wrong PIN
-    declined_max: int = Field(default=20, ge=0, le=100)
+    declined: int = Field(default=5, ge=0, le=100)  # a payment the bank declined
+    wrong_pin: int = Field(default=5, ge=0, le=100)
+    declined_max: int = Field(default=10, ge=0, le=100)  # a decline and a wrong PIN count against this together
     rejected: int = Field(default=5, ge=0, le=100)  # a proposal the customer turned down as wrong
     rejected_max: int = Field(default=15, ge=0, le=100)
-    manipulation: int = Field(default=15, ge=0, le=100)
-    manipulation_days: int = Field(default=7, ge=1, le=90)
+    # An attack on the agent is the shop's doing: it costs the shop Merchant score, never the customer.
+
+    @model_validator(mode="before")
+    @classmethod
+    def read_the_old_shape(cls, data: Any) -> Any:
+        """A rule saved while an attack on the agent still cost the customer: the attack settings go, and
+        the old defaults for a decline move to the new ones. Numbers the bank chose itself stay."""
+        if isinstance(data, dict) and ("manipulation" in data or "manipulation_days" in data):
+            data = {k: v for k, v in data.items() if k not in ("manipulation", "manipulation_days")}
+            if data.get("declined") == 10 and data.get("declined_max") == 20:
+                data["declined"], data["declined_max"] = 5, 10
+        return data
 
     @model_validator(mode="after")
     def coherent(self) -> "CustomerScoreRule":

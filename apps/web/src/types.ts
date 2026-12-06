@@ -16,7 +16,7 @@ export interface Mandate {
   created_at: number;
   id: string; status: string; user_text: string; constraints: Constraints;
   summary: { usd?: number; summary_ka?: string; summary_parts?: { text: string; edited: boolean }[]; assumptions?: string[]; model?: string; test_cases?: TestCase[] };
-  instruments: Instrument[]; spent_gel: number; machine_gel?: number; may_pay_price_checks?: boolean; purchases: number; content_hash: string; signed_at: number | null;
+  instruments: Instrument[]; spent_gel: number; held_gel?: number; machine_gel?: number; may_pay_price_checks?: boolean; purchases: number; content_hash: string; signed_at: number | null;
 }
 
 export interface TestCase {
@@ -135,7 +135,7 @@ export interface Profile {
   installments_allowed: boolean; installment_max_gel: number; rails_off: string[];
 }
 export interface ProfileView {
-  customer_score: CustomerScore; profile: Profile; spent_this_month_gel: number; machine_this_month_gel?: number; first_purchases_ask: number;
+  customer_score: CustomerScore; profile: Profile; spent_this_month_gel: number; held_this_month_gel?: number; machine_this_month_gel?: number; first_purchases_ask: number;
   shops: {
     id: string; name: string; tier: string; score: number; blocked: boolean; new: boolean; tagline: string;
     delivery_days: number; delivery_fee_gel: number; free_delivery_over_gel: number; return_days: number; currency: string;

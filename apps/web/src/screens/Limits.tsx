@@ -129,7 +129,7 @@ export default function Limits() {
       <section className="card">
         <h2>ფულის ლიმიტები</h2>
         <Money max={bounds.max_per_purchase} label="ერთ შესყიდვაზე" help="" saved={view.profile.per_purchase_limit_gel} value={draft.per_purchase_limit_gel} onChange={(v) => set({ per_purchase_limit_gel: v })} />
-        <Money max={bounds.max_monthly} label="თვეში სულ" help={`დახარჯული: ${gel(view.spent_this_month_gel)}`} saved={view.profile.monthly_limit_gel} value={draft.monthly_limit_gel} onChange={(v) => set({ monthly_limit_gel: v })} />
+        <Money max={bounds.max_monthly} label="თვეში სულ" help={`დახარჯული: ${gel(view.spent_this_month_gel)}${view.held_this_month_gel ? ` · დაკავებული: ${gel(view.held_this_month_gel)}` : ""}`} saved={view.profile.monthly_limit_gel} value={draft.monthly_limit_gel} onChange={(v) => set({ monthly_limit_gel: v })} />
       </section>
 
       <section className="card">

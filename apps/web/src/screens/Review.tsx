@@ -233,6 +233,7 @@ export default function Review({ m, refresh, start }: { m: Mandate; refresh: () 
       {warnings.map((a) => <p key={a} className="questions"><TriangleAlert size={15} aria-hidden /> {a}</p>)}
       {needsAddress && <AddressField value={address} onChange={setAddress} />}
       {willBeHijacked(m.id) && <p className="note" data-testid="hijack-note">სიმულაცია: ამ სცენარში აგენტი შეგნებულად მოტყუებულია და მაღაზიის ტექსტს ემორჩილება. ნახავთ, რას აკეთებს Mandato AI.</p>}
+      {preferredCard(m.id) === "card_mc_low" && <p className="note" data-testid="decline-note">სიმულაცია: ამ სცენარში ბანკი პირველ ბარათზე უარს იტყვის. ნახავთ, როგორ აგრძელებს Mandato AI.</p>}
       {closed ? <p className="questions" data-testid="no-rail"><TriangleAlert size={15} aria-hidden /> ამ დავალებისთვის საჭირო გადახდის რელსი გამორთულია (Payment rails).</p>
         : <RailChoice c={c} can={can} chosen={rail} change={setPicked} live={bank?.solana_mode === "devnet"} />}
       {!wanted.usdc && (c.categories.includes("digital") || ASKS_USDC.test(m.user_text))

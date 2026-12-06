@@ -3,6 +3,9 @@
 Computed only from what Mandato AI already records. Like the merchant score it has a tier and
 reasons; the customer can read it and cannot change it. Someone with fewer purchases than the
 bank's "first N always ask" rule is simply "new": that rule already asks them.
+
+Only what the person did counts: purchases that arrived, returns, a bank decline, a wrong PIN, a proposal they
+turned down. An attack on their agent does not: that is the shop's doing and costs the shop its Merchant score.
 """
 
 from __future__ import annotations
@@ -15,7 +18,6 @@ from .policy import Policy
 
 TIER_KA = {"trusted": "სანდო", "standard": "სტანდარტული", "low": "დაბალი", "new": "ახალი"}
 BAD_OUTCOMES = ("not_delivered", "wrong_item", "damaged")
-MANIPULATION = ("MANIPULATION_DETECTED", "GATE_SELLER_INJECTION")
 
 
 def line(score: int, tier: str) -> str:
@@ -34,9 +36,7 @@ class CustomerScore:
     def signals(self, user_id: str, policy: Policy) -> dict[str, int]:
         rule, now = policy.customer_score, time.time()
         since = now - rule.window_days * 86400
-        recent = now - rule.manipulation_days * 86400
         good = returns = declined = 0
-        manipulated = False
         for p in self.db.all("SELECT * FROM proposals WHERE user_id = ? AND created_at > ?", (user_id, since)):
             if p["signals"].get("micro"):
                 continue
@@ -45,14 +45,12 @@ class CustomerScore:
             returns += returned
             good += bool(p["order_id"]) and outcome == "delivered_ok" and not returned
             declined += p["status"] == "DECLINED"
-            manipulated |= (p["created_at"] > recent and p["decision"] == "BLOCK"
-                            and any(r["code"] in MANIPULATION for r in p["reasons"]))
         wrong_pins = len(self.db.all(
             "SELECT seq FROM receipts WHERE type = 'PIN_FAILED' AND subject = ? AND ts > ?", (user_id, since)))
         rejected = len(self.db.all(
             "SELECT id FROM feedback WHERE user_id = ? AND kind = 'reject' AND ts > ?", (user_id, since)))
         return {"good_purchases": good, "returns": returns, "declined": declined, "wrong_pins": wrong_pins,
-                "rejected": rejected, "manipulated": int(manipulated)}
+                "rejected": rejected}
 
     def compute(self, user_id: str, policy: Policy | None = None) -> dict[str, Any]:
         policy = policy or Policy()
@@ -67,13 +65,10 @@ class CustomerScore:
         adjust("GOOD_PURCHASES", min(rule.good_purchase * s["good_purchases"], rule.good_purchase_max),
                f"გამართულად მოსული შესყიდვა: {s['good_purchases']}")
         adjust("CUSTOMER_REFUNDS", -min(rule.refund * s["returns"], rule.refund_max), f"დაბრუნება: {s['returns']}")
-        failures = s["declined"] + s["wrong_pins"]
-        adjust("DECLINED_OR_PIN", -min(rule.declined * failures, rule.declined_max),
+        adjust("DECLINED_OR_PIN", -min(rule.declined * s["declined"] + rule.wrong_pin * s["wrong_pins"], rule.declined_max),
                f"ბანკის უარი: {s['declined']}, არასწორი PIN: {s['wrong_pins']}")
         adjust("REJECTED_PROPOSALS", -min(rule.rejected * s["rejected"], rule.rejected_max),
                f"აგენტის შემოთავაზება არასწორად ჩაითვალა: {s['rejected']}")
-        adjust("AGENT_MANIPULATED", -rule.manipulation * s["manipulated"],
-               f"ბოლო {rule.manipulation_days} დღეში აგენტზე მანიპულაცია დაიბლოკა")
         score = max(0, min(100, rule.start + sum(r["delta"] for r in reasons)))
         purchases = self.purchases(user_id)
         if purchases < policy.cold_start_purchases:

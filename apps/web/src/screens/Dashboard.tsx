@@ -335,7 +335,6 @@ function SolanaBlock() {
   );
 }
 
-const VERDICT_KA = { AUTO: "გადაიხადა", ASK: "ჰკითხა", BLOCK: "დაბლოკა" };
 const PAID_FOR = ["CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED", "REFUND_REQUESTED"];
 // not settled yet: money may be moving, so "not paid" would be a claim nobody can make
 const OPEN: Record<string, string[]> = {
@@ -382,7 +381,7 @@ function Overview() {
             <li key={p.id}>
               <button className="row" aria-expanded={expanded === p.id} onClick={() => setExpanded(expanded === p.id ? null : p.id)}>
                 <Outcome p={p} />
-                <span>{itemsLine(p)} · {p.merchant_name} · {priceText(p)}<small><Stage p={p} /> · {p.user_request ? "მომხმარებლის არჩევანი" : `Mandato AI: ${VERDICT_KA[p.decision]} (${p.decision})`} <SolanaTag p={p} /></small></span>
+                <span>{itemsLine(p)} · {p.merchant_name} · {priceText(p)}<small><Stage p={p} />{p.user_request && " · მომხმარებლის არჩევანი"} {p.solana ? <SolanaTag p={p} /> : <span className="chain-tag" data-testid="rail-tag"><BrandMark brand="tbc" size={14} /> {p.paid_over === "bank_account" ? "ანგარიში" : p.paid_over === "installments" ? "განვადება" : "TBC ბარათი"}</span>}</small></span>
               </button>
               {p.solana && <ExplorerLink href={p.solana.explorer} />}
               {expanded === p.id && <Expanded p={p} full={() => setOpen(p.id)} />}

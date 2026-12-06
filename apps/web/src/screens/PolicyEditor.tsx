@@ -231,10 +231,10 @@ const MERCHANT_PENALTIES: Penalty[] = [
 ];
 const CUSTOMER_PENALTIES: Penalty[] = [
   ["გამართულად მოსული შესყიდვა", "+", "good_purchase", "good_purchase_max"], ["დაბრუნება", "−", "refund", "refund_max"],
-  ["ბანკის უარი ან არასწორი PIN", "−", "declined", "declined_max"], ["შემოთავაზება უარყო", "−", "rejected", "rejected_max"],
-  ["აგენტზე დაბლოკილი მანიპულაცია", "−", "manipulation"], ["რამდენი დღე ითვლება", "", "window_days"], ["მანიპულაცია რამდენ დღეს ახსოვს", "", "manipulation_days"],
+  ["ბანკის უარი (უარი და PIN ერთად მაქს.)", "−", "declined", "declined_max"], ["არასწორი PIN", "−", "wrong_pin"],
+  ["შემოთავაზება უარყო", "−", "rejected", "rejected_max"], ["რამდენი დღე ითვლება", "", "window_days"],
 ];
-const DAYS: Record<string, number> = { window_days: 365, manipulation_days: 90 };
+const DAYS: Record<string, number> = { window_days: 365 };
 
 function ScoreCard({ title, cuts, penalties, value, initial, summary, help, onChange }: {
   title: string; cuts: Fields; penalties: Penalty[]; value: Record<string, number>; initial: Record<string, number>; summary: string; help: string;
@@ -384,7 +384,7 @@ export default function PolicyEditor() {
 
       <ScoreCard title="Customer score" cuts={CUSTOMER_CUTS} penalties={CUSTOMER_PENALTIES} value={draft.customer_score} initial={view.defaults.customer_score}
                  summary={`საწყისი ${draft.customer_score.start} · სანდო ≥ ${draft.customer_score.trusted_from} · სტანდარტული ≥ ${draft.customer_score.standard_from} · ${draft.customer_score.window_days} დღე`}
-                 help={`მომხმარებლის ქულა 0–100. ${draft.cold_start_purchases} შესყიდვამდე tier არის „ახალი“. რამდენს ცვლის Trust score-ს, წონებშია.`}
+                 help={`მომხმარებლის ქულა 0–100, მხოლოდ იმის მიხედვით, რაც თავად მომხმარებელმა გააკეთა. აგენტზე თავდასხმა მაღაზიას აკლებს Merchant score-ს, მომხმარებელს არა. ${draft.cold_start_purchases} შესყიდვამდე tier არის „ახალი“. რამდენს ცვლის Trust score-ს, წონებშია.`}
                  onChange={(customer_score) => set({ customer_score })} />
 
       <RailsCard rails={draft.rails} initial={view.defaults.rails} labels={view.rails} onChange={(rails) => set({ rails })} />

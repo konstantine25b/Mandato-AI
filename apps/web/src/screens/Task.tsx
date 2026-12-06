@@ -167,7 +167,8 @@ export default function Task({ m, refresh, row }: { m: Mandate; refresh: () => P
       <section className="task-head">
         <div>
           <h1>{m.user_text}</h1>
-          <p>{row && <><Pill status={row.display.status} text={row.display.pill} /> · </>}<span data-testid="task-spent">{gel(m.spent_gel)}</span> / {gel(m.constraints.budget_minor / 100)}{!!m.machine_gel && <small> · ფასის შემოწმება {gel(m.machine_gel)}</small>}</p>
+          <p>{row && <><Pill status={row.display.status} text={row.display.pill} /> · </>}{!!m.held_gel && <span data-testid="task-held">{m.spent_gel > 0 && "დახარჯული "}{m.spent_gel > 0 && <span data-testid="task-spent">{gel(m.spent_gel)}</span>}{m.spent_gel > 0 && " · "}დაკავებული {gel(m.held_gel)}</span>}
+            {!m.held_gel && <span data-testid="task-spent">{gel(m.spent_gel)}</span>} / {gel(m.constraints.budget_minor / 100)}{!!m.machine_gel && <small> · ფასის შემოწმება {gel(m.machine_gel)}</small>}</p>
         </div>
         {active && <button className="quiet" disabled={!!busy} onClick={() => run("revoke", async () => {
           await me.post(`/api/mandates/${m.id}/revoke`); await refresh();

@@ -345,7 +345,9 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
             "instruments": [instrument_view(i) for i in row["instruments"]],
             "may_pay_price_checks": may_pay_price_checks(engine, row["constraints"]["categories"], row["instruments"] or None),
             # purchases, each at the lari value fixed when it was decided; API calls are counted too, shown apart
-            "spent_gel": to_gel(used.reserved_minor - engine.machine_spent("mandate_id", row["id"])),
+            "spent_gel": to_gel(used.reserved_minor - engine.machine_spent("mandate_id", row["id"])
+                                - engine.held("mandate_id", row["id"])),
+            "held_gel": to_gel(engine.held("mandate_id", row["id"])),
             "machine_gel": to_gel(engine.machine_spent("mandate_id", row["id"])), "purchases": used.purchases,
             "created_at": row["created_at"], "signed_at": row["signed_at"],
             "signed": bool(row["open_payment_jwt"]), "content_hash": content_hash(row),
@@ -662,7 +664,10 @@ def create_app(services: Services, background: bool = True) -> FastAPI:
         return {
             "profile": mine.model_dump(),
             "customer_score": CustomerScore(s.db).compute(DEMO_USER, engine.policy()),
-            "spent_this_month_gel": to_gel(engine.spent_this_month(DEMO_USER) - engine.machine_spent("user_id", DEMO_USER, engine.month_start())),
+            # what was paid, and apart from it what is only held; the limit checks still count both
+            "spent_this_month_gel": to_gel(engine.spent_this_month(DEMO_USER) - engine.machine_spent("user_id", DEMO_USER, engine.month_start())
+                                           - engine.held("user_id", DEMO_USER, engine.month_start())),
+            "held_this_month_gel": to_gel(engine.held("user_id", DEMO_USER, engine.month_start())),
             "machine_this_month_gel": to_gel(engine.machine_spent("user_id", DEMO_USER, engine.month_start())),
             # N while the person still has fewer purchases than the bank's "first N always ask" rule; else 0
             "first_purchases_ask": engine.policy().cold_start_purchases

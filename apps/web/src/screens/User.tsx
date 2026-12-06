@@ -124,10 +124,12 @@ function tasksUrl(runs: AgentRun[]) {
 /** The agent's own state in one line, with the way to stop it. */
 function AgentLine({ profile, busy, pause }: { profile: ProfileView; busy: boolean; pause: () => void }) {
   const p = profile.profile;
+  const held = profile.held_this_month_gel ?? 0;
   return (
-    <p className={`agent-line ${p.paused ? "paused" : ""}`} data-testid="agent-line">
+    <p className={`agent-line ${p.paused ? "paused" : ""} ${held > 0 ? "has-held" : ""}`} data-testid="agent-line">
       <span className={`state ${p.paused ? "paused" : ""}`} aria-hidden />
-      <span>{p.paused ? "აგენტი შეჩერებულია" : <>აგენტი ჩართულია · <span data-testid="month-spent">{gel(profile.spent_this_month_gel)}</span> / {gel(p.monthly_limit_gel)}</>}</span>
+      <span>{p.paused ? "აგენტი შეჩერებულია" : <>აგენტი ჩართულია<span className="amounts"><span className="sep"> · </span>{held > 0 && "დახარჯული "}<span data-testid="month-spent">{gel(profile.spent_this_month_gel)}</span>
+        {held > 0 && <> · დაკავებული <span data-testid="month-held">{gel(held)}</span></>} / {gel(p.monthly_limit_gel)}</span></>}</span>
       {p.paused ? <a href="#/customer/limits">ჩართვა</a> : <button className="stop" disabled={busy} onClick={pause}>შეჩერება</button>}
     </p>
   );
@@ -146,7 +148,8 @@ export default function User() {
   useEffect(() => {
     if (!mandates.data || started.current) return;
     started.current = true;
-    opening(mandates.data).then(setSelected).catch(() => undefined).finally(() => setReady(true));
+    // the default only fills an empty choice: a task the person already tapped is not taken away
+    opening(mandates.data).then((id) => setSelected((now) => now ?? id)).catch(() => undefined).finally(() => setReady(true));
   }, [mandates.data]);
   useEffect(() => { if (ready) lastViewed = selected; }, [ready, selected]);
   useEffect(() => {  // a notification or a ready-made situation asked to open its task

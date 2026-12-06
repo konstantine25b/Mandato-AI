@@ -800,3 +800,10 @@ p.customer-numbers > span { white-space: nowrap; } p.customer-numbers small, p.c
   .audit-row { grid-template-columns: minmax(0, 1fr) auto; }
   .audit-row .verdict { grid-column: 1 / -1; }
 }
+/* final check: the ₾ stays beside its field; a held amount may need a second line in the footer */
+label.money { flex-direction: row; flex-wrap: nowrap; white-space: nowrap; }
+.agent-line.has-held { flex-wrap: wrap; }
+.agent-line.has-held > span:nth-child(2) { white-space: normal; flex: 1 1 140px; min-width: 0; }
+.phone-tasks .agent-line.has-held { flex-wrap: wrap; white-space: normal; }
+.reset-hint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); } .reset-hint code { font-size: 12px; }
+.agent-line.has-held > span:nth-child(2) { display: block; } .agent-line.has-held .amounts { display: block; margin-top: 2px; } .agent-line.has-held .sep { display: none; }

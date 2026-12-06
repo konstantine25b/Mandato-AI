@@ -592,7 +592,9 @@ def main() -> None:
             expect(feed.get_by_test_id("feed").locator("li").filter(has_text="ვეფხისტყაოსანი").first).to_contain_text(value)
             row = feed.get_by_test_id("feed").locator("li").filter(has_text="ვეფხისტყაოსანი").first
             expect(row.get_by_test_id("outcome")).to_have_text("ჰკითხა · დაადასტურა მომხმარებელმა")  # A5
-            expect(row).to_contain_text("(ASK)")
+            for repeated in ("(ASK)", "(AUTO)", "(BLOCK)", "Mandato AI:"):
+                expect(row).not_to_contain_text(repeated)  # the badge says it once
+            expect(row.get_by_test_id("rail-tag").or_(row.get_by_test_id("solana-tag"))).to_be_visible()
             expect(row).not_to_contain_text("ციფრული თარო ვეფხისტყაოსანი")  # A3
             feed.close()
 
@@ -619,6 +621,8 @@ def main() -> None:
         shot(home, "00-home")
         branding(home, "desktop")
         fits_screens(home, "home")
+        expect(home.get_by_test_id("reset-hint")).to_contain_text("python scripts/run_all.py --reset")
+        expect(home.get_by_test_id("reset-hint")).to_have_css("color", re.compile(r"rgb"))
         home.get_by_role("link", name="AI აგენტი").click()
         expect(home).to_have_url(f"{base}/#/customer/agent")
         tabs = home.get_by_role("navigation", name="როლები")
@@ -956,6 +960,10 @@ def main() -> None:
             expect(user).to_have_url(f"{base}/#/customer/agent")
             expect(user.get_by_text("შეამოწმეთ, სანამ დაადასტურებთ")).to_be_visible()
             expect(user.get_by_test_id("hijack-note")).to_have_count(1 if hijacked else 0)  # a simulation says so
+            expect(user.get_by_test_id("decline-note")).to_have_count(1 if name.startswith("ბარათზე უარი") else 0)
+            if name.startswith("ბარათზე უარი"):
+                expect(user.get_by_test_id("decline-note")).to_have_text(
+                    "სიმულაცია: ამ სცენარში ბანკი პირველ ბარათზე უარს იტყვის. ნახავთ, როგორ აგრძელებს Mandato AI.")
             sign()
 
         scenario("ჩვეულებრივი ყიდვა → გადაიხადა")
@@ -1191,7 +1199,9 @@ def main() -> None:
             assert any("ნაყიდი · " in r for r in rows), rows
             expect(page.locator("body")).not_to_contain_text("აქტიური")
             expect(side.get_by_test_id("agent-line")).to_contain_text("აგენტი ჩართულია ·")
-            assert side.get_by_test_id("agent-line").bounding_box()["height"] < 30, "the agent status is one footer line"
+            held = "დაკავებული" in side.get_by_test_id("agent-line").inner_text()
+            assert side.get_by_test_id("agent-line").bounding_box()["height"] < (70 if held else 30), "the agent status is a short footer"
+            expect(side.get_by_test_id("agent-line")).to_contain_text("დაკავებული")  # the question still open is held money, not spent
             expect(side).not_to_contain_text("ფასის შემოწმება")
             shot(page, "60-task-list-groups")
             side.get_by_test_id("group-done").locator("button.task").filter(has_text="ნაყიდი").first.click()
@@ -1301,6 +1311,59 @@ def main() -> None:
                 expect(page.locator("main")).not_to_contain_text(re.compile("devnet", re.I))
                 no_repeated_chip(page)
 
+        def five_scenarios() -> None:
+            """The five Home buttons one after another, without a reset: the customer stays standard, and money that
+            is only held is not called spent."""
+            reset_demo()
+            names = ("ჩვეულებრივი ყიდვა → გადაიხადა", "საეჭვო → გკითხავთ", "თავდასხმა მაღაზიის ტექსტში → დაბლოკა",
+                     "ბარათზე უარი → სხვა ბარათი", "Solana: USDC გადახდა აგენტისთვის")
+            page = open_page("customer/agent", "user")  # signed in; Home itself has no login
+            with httpx.Client(base_url=base, timeout=60) as api:
+                def quiet() -> None:
+                    for _ in range(120):
+                        if not any(r["status"] == "running" for r in api.get("/api/demo/agent/runs", headers=auth).json()):
+                            return
+                        time.sleep(0.5)
+
+                for name in names:
+                    page.goto(f"{base}/#/")
+                    page.get_by_role("button", name=name).click()
+                    expect(page.get_by_text("შეამოწმეთ, სანამ დაადასტურებთ")).to_be_visible()
+                    page.get_by_role("button", name="ვადასტურებ და ვიწყებ ძებნას →").click()
+                    sheet = page.get_by_role("dialog", name="bank confirmation")
+                    sheet.get_by_test_id("pin").fill(settings.bank_pin)
+                    sheet.get_by_role("button", name="ვადასტურებ").click()
+                    expect(sheet).to_have_count(0)
+                    time.sleep(1.5)
+                    quiet()
+                for _ in range(60):  # the parcel arrives a few seconds after the purchase
+                    me = api.get("/api/user/profile", headers=auth).json()
+                    if me["customer_score"]["score"] == 58:
+                        break
+                    time.sleep(1)
+                score = me["customer_score"]
+                assert (score["score"], score["tier"]) == (58, "standard"), score
+                assert "AGENT_MANIPULATED" not in {r["code"] for r in score["reasons"]}, score
+                spent, held = me["spent_this_month_gel"], me["held_this_month_gel"]
+                assert spent > 0 and held > 0, me
+                money = lambda v: f"{v:,.2f}".rstrip("0").rstrip(".") + " ₾"
+                page.goto(f"{base}/#/customer/agent")
+                footer = page.locator(".app > aside").get_by_test_id("agent-line")
+                expect(footer).to_contain_text(f"დახარჯული {money(spent)} · დაკავებული {money(held)}")
+                page.goto(f"{base}/#/customer/limits")
+                expect(page.locator("main")).to_contain_text(f"დახარჯული: {money(spent)} · დაკავებული: {money(held)}")
+                page.goto(f"{base}/#/customer/agent")
+                waiting = [m for m in api.get("/api/mandates", headers=auth).json() if m.get("held_gel")]
+                assert waiting, "something is waiting for an answer"
+                task = max(waiting, key=lambda m: m["held_gel"])
+                page.locator(".app > aside").get_by_test_id("group-waiting").locator("button.task").filter(
+                    has_text=task["user_text"][:14]).click()  # the way a person opens it: from the list
+                head = page.locator(".task-head")
+                expect(head).to_contain_text(f"დაკავებული {money(task['held_gel'])} / {money(task['constraints']['budget_minor'] / 100)}")
+                expect(head.get_by_test_id("task-pill")).to_have_text("გკითხავთ")
+                shot(page, "71-five-scenarios-held")
+            page.close()
+
         def ebook_usd() -> None:
             """The sentence from the bug report, to the end: a USDC shop, paid in USDC."""
             reset_demo()
@@ -1310,6 +1373,7 @@ def main() -> None:
             page.get_by_role("button", name="მოძებნე").click()
             expect(page.get_by_test_id("rail-only")).to_contain_text("USDC")
             expect(page.locator("main")).not_to_contain_text(re.compile("devnet", re.I))
+            expect(page.get_by_role("radio", name=re.compile("^ჯერ შემომთავაზე"))).to_have_attribute("aria-checked", "true")  # the standing choice
             page.get_by_role("button", name="ვადასტურებ და ვიწყებ ძებნას →").click()
             sheet = page.get_by_role("dialog", name="bank confirmation")
             expect(sheet.get_by_test_id("solana_wallet")).to_be_checked()
@@ -1327,6 +1391,7 @@ def main() -> None:
             expect(bought).to_contain_text("USDC")
             expect(bought).to_contain_text(re.compile("ციფრული თარო|აპ-გასაღები|კრიპტო დილსი"))
             expect(page.locator("main")).not_to_contain_text("მაინც მიყიდე")
+            expect(page.locator(".app > aside").get_by_test_id("agent-line")).not_to_contain_text("დაკავებული")  # nothing is held now
             expect(bought.get_by_test_id("verdict")).to_contain_text("თქვენი დასტურით")
             expect(bought.get_by_test_id("verdict").locator(".chip")).to_have_count(0)
             no_repeated_chip(page)
@@ -1478,6 +1543,9 @@ def main() -> None:
                 more(seat, "დამატებითი პარამეტრები")
                 expect(seat.get_by_role("switch", name="საბანკო ანგარიში (Open Banking)")).to_be_disabled()
                 expect(seat.get_by_role("switch", name="TBC ბარათი")).to_be_enabled()
+                for field in seat.locator(".setting label.money").all():
+                    assert field.bounding_box()["height"] < 48, "the ₾ sign dropped under its number"
+                expect(seat.locator("main")).not_to_contain_text("დაკავებული:")  # nothing is waiting here, so nothing is held
                 (fits if seat.viewport_size["width"] < 1000 else shot)(seat, name)
             desk.goto(f"{base}/#/mandato/policy")
             desk.get_by_label("policy pin").fill(settings.operator_passcode)
@@ -1486,6 +1554,7 @@ def main() -> None:
             for opened in (desk, pocket):
                 opened.close()
 
+        five_scenarios()
         ebook_usd()
         mandato_pages()
         bank_audit()

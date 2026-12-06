@@ -107,6 +107,7 @@ function Demo() {
           );
         })}
       </div>
+      <p className="reset-hint" data-testid="reset-hint">დემოს თავიდან დასაწყებად: <code>python scripts/run_all.py --reset</code> · ან <a href="#/lab">სცენარების გვერდზე</a></p>
       {pending && !signedIn && <LoginGate role="user"><button className="primary" onClick={() => start(pending)}>გაგრძელება</button></LoginGate>}
       {waiting && <p className="hint" role="status" data-testid="preparing">ვამზადებ დავალებას: „{waiting.text}“. AI მოდელთან ამას რამდენიმე წამი სჭირდება.</p>}
       <ErrorLine text={error} />

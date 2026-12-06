@@ -30,7 +30,7 @@ Run: see README, section "Solana Track".
 
 ## GitHub
 
-Placeholder: the public repository link is added when the repository is created.
+https://github.com/konstantine25b/Mandato-AI
 
 ## Demo Video
 

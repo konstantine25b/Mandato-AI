@@ -314,7 +314,7 @@ python scripts/demo_reset.py       # clean history, agent not paused (--new-cust
 
 Each screen answers one question; the detail is one click away under `რატომ?`, `დეტალები` or `Advanced`. The old addresses (`#/user`, `#/dashboard`, `#/shop`, `#/agent/...`, ...) redirect. A login screen shows its demo code only while that code is still the default.
 
-**Bank configuration (Policy, `Advanced`):** the Merchant score (0–100, cut-offs, starting points, penalties), the Customer score (0–100 from the last 90 days: good deliveries, returns, bank declines and wrong PINs, rejected proposals, blocked manipulation) and the Payment rails (TBC card, tpay gateway, bank account, installments, Solana USDC: on or off, and the most each may pay without asking). A disabled rail is never offered and a payment on it is refused; a customer can only switch rails off. Both scores appear in the reasons, the receipt and the AP2 `risk_data`.
+**Bank configuration (Policy, `Advanced`):** the Merchant score (0–100, cut-offs, starting points, penalties), the Customer score (0–100 from the last 90 days: good deliveries, returns, bank declines and wrong PINs, rejected proposals; an attack on the agent costs the shop its Merchant score, not the customer) and the Payment rails (TBC card, tpay gateway, bank account, installments, Solana USDC: on or off, and the most each may pay without asking). A disabled rail is never offered and a payment on it is refused; a customer can only switch rails off. Both scores appear in the reasons, the receipt and the AP2 `risk_data`.
 
 **Use a real model:** put one of these in `.env`, then restart.
 

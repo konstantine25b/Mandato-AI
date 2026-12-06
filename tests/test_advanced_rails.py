@@ -108,23 +108,56 @@ async def test_good_deliveries_make_a_customer_trusted(world):
     assert next(r for r in row["reasons"] if r["code"] == "CUSTOMER_SCORE")["impact"] == 0.05
 
 
-async def test_returns_declines_rejections_and_manipulation_make_a_customer_low(world):
+async def test_returns_declines_and_rejections_make_a_customer_low(world):
     for n in range(4):
         bought(world, n, status="REFUNDED", note="user_request")
     assert score_of(world)["score"] == 45 and score_of(world)["tier"] == "low"  # capped at -15
     for n in range(10, 13):
         bought(world, n, status="DECLINED", order_id=None, signals={})
-    assert score_of(world)["score"] == 25  # -20 at most
+    assert score_of(world)["score"] == 35  # a decline costs 5, declines and wrong PINs together at most 10
     for _ in range(4):
         world.s.db.insert("feedback", user_id=DEMO_USER, merchant_id="techshop", kind="reject", ts=time.time())
-    bought(world, 20, status="BLOCKED", decision="BLOCK", order_id=None, signals={},
-           reasons=[{"code": "MANIPULATION_DETECTED", "impact": -1, "text_ka": "x"}])
-    assert score_of(world)["score"] == 0
-    assert {r["code"] for r in score_of(world)["reasons"]} == {
-        "CUSTOMER_REFUNDS", "DECLINED_OR_PIN", "REJECTED_PROPOSALS", "AGENT_MANIPULATED"}
+    assert score_of(world)["score"] == 20  # rejected proposals at most 15
+    assert {r["code"] for r in score_of(world)["reasons"]} == {"CUSTOMER_REFUNDS", "DECLINED_OR_PIN", "REJECTED_PROPOSALS"}
     row = world.row(await world.buy(await world.mandate(), "techshop", "SP-JBLGO4"))
     assert next(r for r in row["reasons"] if r["code"] == "CUSTOMER_SCORE")["impact"] == -0.10
-    assert row["signals"]["facts"]["customer_score"] == 0
+    assert row["signals"]["facts"]["customer_score"] == 20
+
+
+async def test_an_attack_on_the_agent_never_costs_the_customer(world):
+    before = score_of(world)["score"]
+    bought(world, 30, status="BLOCKED", decision="BLOCK", order_id=None, signals={},
+           reasons=[{"code": "MANIPULATION_DETECTED", "impact": -1, "text_ka": "x"}])
+    after = score_of(world)
+    assert after["score"] == before and "AGENT_MANIPULATED" not in {r["code"] for r in after["reasons"]}
+
+
+async def test_after_the_five_home_scenarios_the_demo_customer_is_standard(world):
+    """One purchase arrived, one card was declined, a shop attacked the agent, two questions are still open."""
+    bought(world, 1)  # the ordinary purchase, delivered
+    bought(world, 2, status="DECLINED", order_id=None, signals={})  # the declined-card scenario
+    bought(world, 3, status="BLOCKED", decision="BLOCK", order_id=None, signals={},
+           reasons=[{"code": "MANIPULATION_DETECTED", "impact": -1, "text_ka": "x"}])  # the attack
+    for n in (4, 5):
+        bought(world, n, status="AWAITING_APPROVAL", decision="ASK", order_id=None, signals={})
+    mine = score_of(world)
+    assert (mine["score"], mine["tier"]) == (58, "standard") and mine["line"] == "Customer score 58 / 100 · სტანდარტული"
+
+
+def test_a_wrong_pin_costs_the_same_as_a_decline_and_both_stop_at_ten():
+    from core.policy import CustomerScoreRule
+    rule = CustomerScoreRule()
+    assert (rule.declined, rule.wrong_pin, rule.declined_max) == (5, 5, 10) and not hasattr(rule, "manipulation")
+
+
+def test_a_customer_rule_saved_with_the_old_attack_penalty_still_loads():
+    from core.policy import CustomerScoreRule
+    old = CustomerScoreRule().model_dump() | {"manipulation": 15, "manipulation_days": 7, "declined": 10, "declined_max": 20}
+    del old["wrong_pin"]
+    loaded = CustomerScoreRule.model_validate(old)
+    assert (loaded.declined, loaded.declined_max, loaded.wrong_pin) == (5, 10, 5) and "manipulation" not in loaded.model_dump()
+    chosen = CustomerScoreRule.model_validate({**old, "declined": 8, "declined_max": 16})  # the bank's own numbers stay
+    assert (chosen.declined, chosen.declined_max) == (8, 16)
 
 
 async def test_a_wrong_bank_pin_counts_and_the_customer_only_reads_the_score(world):
@@ -134,7 +167,7 @@ async def test_a_wrong_bank_pin_counts_and_the_customer_only_reads_the_score(wor
                                 json={"instrument": "card_visa", "pin": "0000"})
     assert bad.status_code == 401
     seen = (await world.http.get("/api/user/profile", headers=user)).json()["customer_score"]
-    assert seen["score"] == 50 and seen["line"] == "Customer score 50 / 100 · სტანდარტული"
+    assert seen["score"] == 55 and seen["line"] == "Customer score 55 / 100 · სტანდარტული"  # a wrong PIN costs 5
     assert (await put_profile(world, customer_score=100)).status_code == 422
 
 
